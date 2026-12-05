@@ -1,0 +1,91 @@
+---
+// Chip (Figma component set 3:21): State = Default | Selected. Pill, 2px border, 12px x 18/20px padding, 48px tall.
+// Default: white fill, field border (6F817B). Selected: ink fill and border, white text.
+// Semantics by `mode`:
+//   "toggle"   <button aria-pressed>   (season switcher, gallery filters)
+//   "radio"    <label><input type=radio>  (quote form: contact method). The look follows :checked only, so a
+//              server-rendered `selected` never sticks after the visitor picks another option.
+//   "checkbox" <label><input type=checkbox> (quote form: several services)
+//   "link"     <a>                      (no-JS fallback: season chips link to the season/services section)
+// `dot` takes a CSS color (normally a season token) and draws the 10px dot from the Figma chip.
+interface Props {
+  label: string;
+  mode?: "toggle" | "radio" | "checkbox" | "link";
+  selected?: boolean;
+  disabled?: boolean;
+  dot?: string;
+  name?: string;
+  value?: string;
+  href?: string;
+  state?: "hover" | "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  label,
+  mode = "toggle",
+  selected = false,
+  disabled = false,
+  dot,
+  name,
+  value,
+  href = "#",
+  state,
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = ["chip", selected && "is-selected", state && `is-${state}`, disabled && "is-disabled", className];
+const dotStyle = dot ? `--chip-dot: ${dot}` : undefined;
+---
+{mode === "toggle" && (
+  <button type="button" class:list={classes} aria-pressed={selected ? "true" : "false"} disabled={disabled} style={dotStyle} {...rest}>
+    {dot && <span class="chip__dot" aria-hidden="true"></span>}
+    <span>{label}</span>
+  </button>
+)}
+{(mode === "radio" || mode === "checkbox") && (
+  <label class:list={[...classes.map((c) => (c === "is-selected" ? false : c)), "chip--input"]} style={dotStyle}>
+    <input class="chip__input" type={mode} name={name} value={value ?? label} checked={selected} disabled={disabled} {...rest} />
+    {dot && <span class="chip__dot" aria-hidden="true"></span>}
+    <span>{label}</span>
+  </label>
+)}
+{mode === "link" && (
+  <a class:list={classes} href={href} style={dotStyle} aria-current={selected ? "true" : undefined} {...rest}>
+    {dot && <span class="chip__dot" aria-hidden="true"></span>}
+    <span>{label}</span>
+  </a>
+)}
+
+<style>
+  .chip {
+    display: inline-flex; align-items: center; gap: var(--spacing-sm);
+    min-height: 48px; padding: 12px 20px 12px 18px;
+    border: 2px solid var(--color-border-field); border-radius: var(--radius-pill);
+    background: var(--color-bg-page); color: var(--color-text-primary);
+    font-family: var(--font-body); font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line);
+    font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--chip-dot, var(--color-accent-yellow)); flex: none; }
+
+  /* Hover (assumed, not in Figma): border darkens to ink. */
+  .chip:hover, .chip.is-hover { border-color: var(--color-bg-ink); }
+
+  .chip.is-selected, .chip[aria-pressed="true"], .chip--input:has(.chip__input:checked) {
+    background: var(--color-bg-ink); border-color: var(--color-bg-ink); color: var(--color-text-on-dark);
+  }
+
+  .chip:focus-visible, .chip.is-focus, .chip--input:has(.chip__input:focus-visible) {
+    outline: var(--focus-ring); outline-offset: var(--focus-offset);
+  }
+
+  /* Native input stays in the accessibility tree and takes keyboard focus; the label is the visual. */
+  .chip__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  .chip--input { position: relative; }
+
+  .chip:disabled, .chip.is-disabled { opacity: 0.5; cursor: not-allowed; }
+  .chip:disabled:hover, .chip.is-disabled:hover { border-color: var(--color-border-field); }
+  .chip.is-selected.is-disabled:hover { border-color: var(--color-bg-ink); }
+</style>

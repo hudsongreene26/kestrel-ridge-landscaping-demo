@@ -1,0 +1,90 @@
+{
+  "seasons": [
+    {
+      "key": "spring",
+      "label": "Spring",
+      "sizeLabel": "Yard size (optional)",
+      "sizeExample": "About a quarter acre",
+      "services": [
+        { "key": "spring-cleanup", "label": "Spring cleanup", "mapsTo": "cleanup" },
+        { "key": "mulch-beds", "label": "Mulch and beds", "mapsTo": "garden-beds" },
+        { "key": "planting", "label": "Planting", "mapsTo": "garden-beds" },
+        { "key": "first-mowing", "label": "First mowing", "mapsTo": "lawn-care" }
+      ]
+    },
+    {
+      "key": "summer",
+      "label": "Summer",
+      "sizeLabel": "Yard size (optional)",
+      "sizeExample": "About a quarter acre",
+      "services": [
+        { "key": "weekly-mowing", "label": "Weekly mowing", "mapsTo": "lawn-care" },
+        { "key": "garden-beds", "label": "Garden beds", "mapsTo": "garden-beds" },
+        { "key": "patio-walkway", "label": "Patio or walkway", "mapsTo": "patios-walkways" },
+        { "key": "retaining-wall", "label": "Retaining wall", "mapsTo": "retaining-walls" }
+      ]
+    },
+    {
+      "key": "fall",
+      "label": "Fall",
+      "sizeLabel": "Yard size (optional)",
+      "sizeExample": "About a quarter acre",
+      "services": [
+        { "key": "fall-cleanup", "label": "Fall cleanup", "mapsTo": "cleanup" },
+        { "key": "leaf-removal", "label": "Leaf removal", "mapsTo": "cleanup" },
+        { "key": "winter-bed-prep", "label": "Winter bed prep", "mapsTo": "garden-beds" },
+        { "key": "seasonal-snow-contract", "label": "Seasonal snow contract", "mapsTo": "snow-ice" }
+      ]
+    },
+    {
+      "key": "winter",
+      "label": "Winter",
+      "sizeLabel": "Driveway length (optional)",
+      "sizeExample": "About 60 feet",
+      "services": [
+        { "key": "one-time-plow", "label": "One-time plow", "mapsTo": "snow-ice" },
+        { "key": "seasonal-contract", "label": "Seasonal contract", "mapsTo": "snow-ice" },
+        { "key": "walkway-shoveling", "label": "Walkway shoveling", "mapsTo": "snow-ice" },
+        { "key": "ice-salt", "label": "Ice and salt", "mapsTo": "snow-ice" }
+      ]
+    }
+  ],
+  "contactMethods": [
+    { "key": "email", "label": "Email" },
+    { "key": "phone", "label": "Phone call" },
+    { "key": "text", "label": "Text message" }
+  ],
+  "defaultContactMethod": "email",
+  "photoTypes": ["image/jpeg", "image/png", "image/webp"],
+  "photoExtensions": [".jpg", ".jpeg", ".png", ".webp"],
+  "maxPhotos": 5,
+  "maxPhotoBytes": 8388608,
+  "townMin": 2,
+  "townMax": 100,
+  "notesMax": 1000,
+  "nameMin": 2,
+  "nameMax": 100,
+  "phoneMinDigits": 10,
+  "phoneMaxDigits": 15,
+  "sizeMax": 60,
+  "maxServices": 4,
+  "emailMax": 254,
+  "maxBodyBytes": 44040192,
+  "messages": {
+    "season": "Choose a season.",
+    "services": "Choose at least one service.",
+    "size": "Please keep this to 60 characters or fewer.",
+    "town": "Enter your town or area.",
+    "notes": "Please keep notes to 1000 characters or fewer.",
+    "name": "Please enter your name.",
+    "email": "Enter an email like name@example.com.",
+    "phone": "Enter a 10-digit phone number.",
+    "phoneNeeded": "Add a phone number so we can reach you that way.",
+    "contactMethod": "Choose how we should reach you.",
+    "consent": "Please agree so we can reply.",
+    "fileType": "Wrong file type. Please use JPG, PNG or WebP.",
+    "fileSize": "Too large. Photos must be under 8 MB.",
+    "fileCount": "You can add up to 5 photos.",
+    "fileEmpty": "That photo is empty. Please choose another."
+  }
+}

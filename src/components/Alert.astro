@@ -1,0 +1,36 @@
+---
+// Alert (inline in the Modules frames, not a Figma component):
+//   error   mist fill + 2px field border (9:181, 9:217, 9:223). Figma does NOT color the box red; the red is on the
+//           fields themselves. Kept as designed.
+//   success mist fill + 2px green border (9:203).
+//   info    mist fill, no border (assumed; no info alert in Figma).
+// Text is body/md ink on mist (14.19:1). Optional heading. Errors announce with role="alert", others role="status".
+interface Props {
+  tone?: "error" | "success" | "info";
+  title?: string;
+  live?: boolean;
+  id?: string;
+  class?: string;
+}
+const { tone = "info", title, live = true, id, class: className } = Astro.props;
+const role = !live ? undefined : tone === "error" ? "alert" : "status";
+---
+<div class:list={["alert", `alert--${tone}`, className]} role={role} id={id} tabindex={tone === "error" ? -1 : undefined}>
+  {title && <p class="alert__title">{title}</p>}
+  <div class="alert__body"><slot /></div>
+</div>
+
+<style is:global>
+  /* Global (namespaced .alert*): the quote step summaries reuse these classes on plain markup. */
+  .alert {
+    width: 100%; padding: 14px 16px; border-radius: var(--radius-sm);
+    background: var(--color-bg-mist); color: var(--color-text-primary);
+    border: 2px solid transparent;
+    font-size: var(--type-body-md-size); line-height: var(--type-body-md-line);
+  }
+  .alert--error { border-color: var(--color-border-field); }
+  .alert--success { border-color: var(--color-bg-green); }
+  .alert__title { font-weight: 600; margin-bottom: 2px; }
+  .alert:focus { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  .alert a { color: var(--color-bg-green); font-weight: 600; }
+</style>

@@ -1,0 +1,89 @@
+/*
+ * Design tokens for Kestrel Ridge Landscaping (P3), generated from the Figma file B30HSgLOu2gwoOZPmZrEre on 2026-12-01.
+ * Source: local variables (collections Color, Spacing, Radius) and local text styles, read with the Plugin API.
+ * Figma name "color/bg/page" maps to "--color-bg-page" (slashes become dashes). Values are exact; do not hand-edit
+ * without changing Figma first.
+ *
+ * Contrast limits (brief, recomputed by scripts/contrast-report.mjs):
+ *   yellow F2B544 is a FILL with ink text, or text on ink. Never text on white (1.83:1).
+ *   yellow on green is 4.25:1: large text (24px+) only.
+ *   --color-border-field is 4.12:1 on white and 3.57:1 on mist (meets the 3:1 non-text minimum).
+ */
+:root {
+  /* Color (collection 2:4), 18 variables */
+  --color-bg-page: #ffffff;
+  --color-bg-mist: #eaf0ee;
+  --color-bg-ink: #16221f;
+  --color-bg-green: #1f5c4d;
+  --color-accent-yellow: #f2b544;
+  --color-text-primary: #16221f;
+  --color-text-muted: #53625d;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #a8c9bf;
+  --color-text-gold: #8a5a00;
+  --color-border-field: #6f817b;
+  --color-border-subtle: #d5e0db;
+  --color-status-error: #b3261e;
+  --color-status-success: #1f7a4a;
+  --color-season-spring: #6fa84a;
+  --color-season-summer: #f2b544;
+  --color-season-fall: #c8742a;
+  --color-season-winter: #5b8fb9;
+
+  /* Spacing (collection 2:23), 10 variables */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+  --spacing-4xl: 64px;
+  --spacing-5xl: 96px;
+  --spacing-6xl: 128px;
+
+  /* Radius (collection 2:34), 4 variables */
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  /* Type: font families (self-hosted, public/fonts/) */
+  --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Work Sans", "Segoe UI", system-ui, sans-serif;
+
+  /* Type: text styles (12). Figma letter spacing is in percent; 1% = 0.01em. */
+  --type-display-xl-size: 88px;   --type-display-xl-line: 92px;  --type-display-xl-tracking: -0.02em;   --type-display-xl-weight: 700;
+  --type-display-lg-size: 64px;   --type-display-lg-line: 68px;  --type-display-lg-tracking: -0.02em;   --type-display-lg-weight: 700;
+  --type-display-md-size: 48px;   --type-display-md-line: 52px;  --type-display-md-tracking: -0.015em;  --type-display-md-weight: 700;
+  --type-heading-lg-size: 32px;   --type-heading-lg-line: 38px;  --type-heading-lg-tracking: -0.01em;   --type-heading-lg-weight: 600;
+  --type-heading-md-size: 24px;   --type-heading-md-line: 30px;  --type-heading-md-tracking: -0.005em;  --type-heading-md-weight: 600;
+  --type-body-lg-size: 18px;      --type-body-lg-line: 28px;
+  --type-body-md-size: 16px;      --type-body-md-line: 26px;
+  --type-body-sm-size: 14px;      --type-body-sm-line: 22px;
+  --type-label-button-size: 16px; --type-label-button-line: 20px; --type-label-button-weight: 600;
+  --type-label-chip-size: 14px;   --type-label-chip-line: 20px;   --type-label-chip-weight: 600;
+  --type-label-eyebrow-size: 14px; --type-label-eyebrow-line: 18px; --type-label-eyebrow-tracking: 0.08em; --type-label-eyebrow-weight: 600;
+  --type-label-field-size: 14px;  --type-label-field-line: 20px;  --type-label-field-weight: 500;
+
+  /* Effects (no Figma effect styles exist; values read from the frames) */
+  --shadow-float: 0 16px 40px 0 rgba(22, 34, 31, 0.18); /* hero season card 4:32, the one floating card */
+  --shadow-callbar: 0 -6px 20px 0 rgba(22, 34, 31, 0.2); /* sticky call bar 8:207 */
+
+  /* Derived (not Figma variables): layout and focus */
+  --page-gutter: var(--spacing-lg);   /* 16 on phones (Home 390) */
+  --page-max: 1312px;                 /* 1440 frame minus 64 + 64 */
+  --focus-ring: 3px solid var(--color-bg-green);
+  --focus-offset: 3px;
+  --control-min: 48px;                /* phones; 44px from 768 up (brief: 44 min, 48 on phones) */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-gutter: var(--spacing-2xl);
+    --control-min: 44px;
+  }
+}
+@media (min-width: 1200px) {
+  :root { --page-gutter: var(--spacing-4xl); }
+}

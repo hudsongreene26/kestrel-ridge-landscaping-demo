@@ -1,0 +1,21 @@
+---
+// Season chip: a Chip with the season's colored dot (Figma: Chip instances in the hero season card 4:34, quote step 1
+// 6:277 and the gallery filters 6:152). Label and dot color come from site.config.js.
+// Hero and gallery use mode "toggle" (aria-pressed); the quote form uses "radio"; the no-JS hero uses "link".
+import Chip from "./Chip.astro";
+import { siteConfig } from "../../site.config.js";
+
+interface Props {
+  season: "spring" | "summer" | "fall" | "winter";
+  mode?: "toggle" | "radio" | "checkbox" | "link";
+  selected?: boolean;
+  disabled?: boolean;
+  name?: string;
+  href?: string;
+  state?: "hover" | "focus";
+  [key: string]: any;
+}
+const { season, ...rest } = Astro.props;
+const s = siteConfig.seasons[season];
+---
+<Chip label={s.label} dot={`var(${s.dotToken})`} value={season} data-season={season} {...rest} />

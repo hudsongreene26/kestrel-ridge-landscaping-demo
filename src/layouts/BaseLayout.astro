@@ -1,0 +1,51 @@
+---
+// Shared layout: every page gets noindex, self-hosted fonts, a skip link, header, footer and the phone call bar.
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StickyCallBar from "../components/StickyCallBar.astro";
+import { site } from "../data/site.js";
+import { siteConfig } from "../../site.config.js";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Show header, footer and call bar. */
+  chrome?: boolean;
+}
+const {
+  title = `${site.name} (fictional demo)`,
+  description = `${site.name} is a fictional landscaping and snow removal business in ${site.region}, built as a portfolio demo.`,
+  chrome = true,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1F5C4D" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/outfit-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/work-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {/* The four weights in the first viewport are preloaded so the swap happens before first paint (CLS 0).
+        Work Sans 500 (field labels) is only below the fold. */}
+    <script is:inline>document.documentElement.classList.replace("no-js", "js");</script>
+    <slot name="head" />
+  </head>
+  <body class:list={[chrome && "has-callbar"]} data-season={siteConfig.defaultSeason}>
+    {/* data-season: the selected season (the hero switcher updates it; the gallery prompt reads it). */}
+    <a class="skip-link" href="#main">Skip to content</a>
+    {chrome && <Header />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {chrome && <Footer />}
+    {chrome && <StickyCallBar />}
+  </body>
+</html>

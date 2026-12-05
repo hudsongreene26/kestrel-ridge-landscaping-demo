@@ -1,0 +1,20 @@
+---
+// Sticky call bar (phones only, 8:207): white bar, 12px padding, 10px gap, upward shadow.
+// "Call now" (primary, green) and "Get a quote" (yellow, ink text), equal widths, 56px tall.
+import Button from "./Button.astro";
+import { site } from "../data/site.js";
+---
+<div class="callbar" role="region" aria-label="Call or get a quote">
+  <Button href={site.phone.href} block>Call now</Button>
+  <Button href={site.primaryCta.href} variant="yellow" block>Get a quote</Button>
+</div>
+
+<style>
+  .callbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    background: var(--color-bg-page); box-shadow: var(--shadow-callbar);
+  }
+  @media (min-width: 768px) { .callbar { display: none; } }
+</style>

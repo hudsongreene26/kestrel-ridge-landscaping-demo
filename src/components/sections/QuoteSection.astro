@@ -1,0 +1,256 @@
+---
+// Quote (Prompt 05). Desktop 6:258 (card 6:266), phone 8:139; module frames 9:143 (step 2), 9:171 (step 3 + errors),
+// 9:198 (success; its inner owner box is superseded by the demo preview panel 28:142 / 28:182, Prompt 07),
+// 9:212 (server error, 429, submitting).
+// - Prompt 07: desktop banner gets the long text (6:258 / 6:266), phone keeps the short one (8:139); live: no banner.
+//   The demo preview panel is built by src/scripts/quote-preview.js into [data-q-preview-slot], a new row below the
+//   text and the card (empty and hidden until a demo submission succeeds).
+// - JS off: the card shows only a call / email line (no dead controls). html.js (set inline in <head>) shows the form.
+// - JS on: a 3-step client-side form. Every step and result state is a panel stacked in one grid cell, so the card
+//   keeps the height of the tallest panel and switching steps never moves the page. Inactive panels are
+//   visibility:hidden + inert (out of the accessibility tree and the tab order).
+// - src/scripts/quote.js (loaded when the section nears the viewport, or on first interaction) does all the logic.
+// - Options and limits: src/config/quote.config.json (shared with the Worker in prompt 06).
+import SectionHeading from "../SectionHeading.astro";
+import DemoBanner from "../DemoBanner.astro";
+import ProgressBar from "../ProgressBar.astro";
+import SeasonChip from "../SeasonChip.astro";
+import Chip from "../Chip.astro";
+import Field from "../Field.astro";
+import Textarea from "../Textarea.astro";
+import Checkbox from "../Checkbox.astro";
+import PhotoUpload from "../PhotoUpload.astro";
+import Alert from "../Alert.astro";
+import Button from "../Button.astro";
+import { site } from "../../data/site.js";
+import { siteConfig } from "../../../site.config.js";
+import { demoNote } from "../../data/quote-preview.js";
+import q from "../../config/quote.config.json";
+
+const def = siteConfig.defaultSeason;
+const demo = siteConfig.mode !== "live";
+const defSeason = q.seasons.find((s) => s.key === def);
+const order = siteConfig.seasonOrder;
+const privacy = "We use your details only to answer this request.";
+// Step error summary (9:181). Text is set by quote.js; empty and hidden until a failed Continue.
+const summary = (n) => ({ class: "alert alert--error quote-panel__summary", id: `q-step${n}-summary`, role: "alert", tabindex: "-1", hidden: true });
+---
+<section class="quote band band--ink section on-dark" id="quote" data-shell="QuoteSection" aria-labelledby="quote-title">
+  <div class="container quote__inner">
+    <div class="quote__copy">
+      <SectionHeading eyebrow="Get a quote" heading="Tell us the season and what you need." tone="ink" id="quote-title" />
+      <p class="quote__lede">Three short steps. Add photos if you have them. We reply within one business day (demo timing).</p>
+      <p class="quote__call">Prefer to talk? <a href={site.phone.href}>{site.phone.display}</a></p>
+    </div>
+
+    <div class="quote-card" data-quote-card>
+      {demo && <DemoBanner responsive />}
+
+      <p class="quote-card__nojs">
+        The quote form needs JavaScript. Please call <a href={site.phone.href}>{site.phone.display}</a> or email {site.email}.
+      </p>
+
+      <form class="quote-form" novalidate data-quote-form data-mode={siteConfig.mode} aria-label="Quote request">
+        <div class="quote-form__stack">
+
+          {/* STEP 1 (6:266 / 8:139) */}
+          <div class="quote-panel is-active" data-panel="1" role="group" aria-labelledby="q-step1-title">
+            <ProgressBar step={1} />
+            <h3 class="quote-panel__title t-heading-lg" id="q-step1-title" tabindex="-1">What do you need?</h3>
+            <div {...summary(1)}></div>
+            <fieldset class="quote-group" data-group="season" aria-describedby="q-season-error">
+              <legend class="t-label-field">Season</legend>
+              <div class="quote-group__chips">
+                {order.map((s) => <SeasonChip season={s} mode="toggle" selected={s === def} data-q-season={s} />)}
+              </div>
+              <p class="field__error" id="q-season-error" hidden></p>
+            </fieldset>
+            <fieldset class="quote-group" data-group="services" aria-describedby="q-services-error">
+              <legend class="t-label-field">What can we help with?</legend>
+              {q.seasons.map((s) => (
+                <div class="quote-group__chips" data-services-for={s.key} hidden={s.key !== def}>
+                  {s.services.map((c) => <Chip label={c.label} mode="toggle" data-q-service={c.key} />)}
+                </div>
+              ))}
+              <p class="field__error" id="q-services-error" hidden></p>
+            </fieldset>
+            <Field id="q-size" name="size" label={defSeason.sizeLabel} placeholder={defSeason.sizeExample} autocomplete="off" maxlength={q.sizeMax} />
+            <div class="quote-actions">
+              <Button data-q-next>Continue</Button>
+            </div>
+            <p class="quote-panel__privacy">{privacy} <a href="/privacy/">Privacy</a></p>
+          </div>
+
+          {/* STEP 2 (9:143) */}
+          <div class="quote-panel" data-panel="2" role="group" aria-labelledby="q-step2-title" inert>
+            <ProgressBar step={2} />
+            <h3 class="quote-panel__title t-heading-lg" id="q-step2-title" tabindex="-1">Tell us about the yard</h3>
+            <div {...summary(2)}></div>
+            <Field id="q-town" name="town" label="Town or area" placeholder="Mankato" autocomplete="address-level2" maxlength={q.townMax} />
+            <Textarea id="q-notes" name="notes" label="Anything we should know?" placeholder="Long driveway, two steps" rows={3} maxlength={q.notesMax} />
+            <PhotoUpload id="q-photos" />
+            <div class="quote-actions quote-actions--pair">
+              <Button variant="outline" data-q-back>Back</Button>
+              <Button data-q-next>Continue</Button>
+            </div>
+          </div>
+
+          {/* STEP 3 (9:171 plus contact method and consent, which the frame lacks; no Turnstile slot until prompt 08) */}
+          <div class="quote-panel" data-panel="3" role="group" aria-labelledby="q-step3-title" inert>
+            <ProgressBar step={3} />
+            <h3 class="quote-panel__title t-heading-lg" id="q-step3-title" tabindex="-1">How do we reach you?</h3>
+            <div {...summary(3)}></div>
+            <Field id="q-name" name="name" label="Name" placeholder="Jordan Lee" autocomplete="name" maxlength={q.nameMax} />
+            <Field id="q-email" name="email" type="email" label="Email" autocomplete="email" inputmode="email" maxlength="254" />
+            <Field id="q-phone" name="phone" type="tel" label="Phone (optional)" autocomplete="tel" inputmode="tel" maxlength="30" />
+            <fieldset class="quote-group" data-group="contactMethod">
+              <legend class="t-label-field">Best way to reach you</legend>
+              <div class="quote-group__chips">
+                {q.contactMethods.map((m) => <Chip label={m.label} mode="radio" name="contactMethod" value={m.key} selected={m.key === q.defaultContactMethod} />)}
+              </div>
+            </fieldset>
+            <Checkbox id="q-consent" name="consent" value="yes">I agree to be contacted about this request. See the <a href="/privacy/">privacy notice</a>.</Checkbox>
+            <div class="quote-actions quote-actions--pair">
+              <Button variant="outline" data-q-back>Back</Button>
+              <Button data-q-send>Send my request</Button>
+            </div>
+            <p class="quote-panel__privacy">{privacy} <a href="/privacy/">Privacy</a></p>
+          </div>
+
+          {/* SUCCESS (9:198 without the demo preview panel, which is prompt 07) */}
+          <div class="quote-panel" data-panel="success" role="group" aria-labelledby="q-success-title" inert>
+            <h3 class="quote-panel__title t-heading-lg" id="q-success-title" tabindex="-1">Request received</h3>
+            <Alert tone="success" live={false}><span data-q-thanks></span></Alert>
+            <div class="quote-result">
+              <p data-q-summary></p>
+              <p data-q-photo-count hidden></p>
+              <p data-q-reference></p>
+            </div>
+            {/* Prompt 07: rendered in demo mode only, space always reserved, shown when the response has a preview. */}
+            {demo && <p class="quote-demo-note is-off" data-q-demo-note>{demoNote}</p>}
+            <div class="quote-actions quote-actions--stack">
+              <Button variant="outline" data-q-restart>Start over</Button>
+              <Button href={site.phone.href}>Call {site.phone.display}</Button>
+            </div>
+          </div>
+
+          {/* SERVER ERROR (9:213) */}
+          <div class="quote-panel" data-panel="error" role="group" aria-labelledby="q-error-title" inert>
+            <h3 class="quote-panel__title t-heading-lg" id="q-error-title" tabindex="-1">Something went wrong</h3>
+            <Alert tone="error" live={false}>We could not send that. Your answers are saved on this page. Try again, or call <a href={site.phone.href}>{site.phone.display}</a>.</Alert>
+            <div class="quote-actions quote-actions--stack"><Button data-q-retry>Try again</Button></div>
+          </div>
+
+          {/* RATE LIMITED (9:221). The frame has no button; "Try again" is reused from the server-error card. */}
+          <div class="quote-panel" data-panel="rate-limited" role="group" aria-labelledby="q-429-title" inert>
+            <h3 class="quote-panel__title t-heading-md" id="q-429-title" tabindex="-1">Too many requests</h3>
+            <Alert tone="error" live={false}>Please wait a minute and try again. In a hurry? Call <a href={site.phone.href}>{site.phone.display}</a>.</Alert>
+            <div class="quote-actions quote-actions--stack"><Button data-q-retry>Try again</Button></div>
+          </div>
+        </div>
+
+        {/* Honeypot: people never see or reach it; bots that fill every field do. */}
+        <div class="quote-form__hp" aria-hidden="true">
+          <label for="q-website">Website</label>
+          <input type="text" id="q-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-q-live></p>
+      </form>
+    </div>
+  </div>
+  {/* Demo email preview panel (Prompt 07), filled by script after a successful demo submission. */}
+  <div class="container" data-q-preview-slot hidden></div>
+</section>
+
+<script>
+  // Load the form logic only when the Quote section is near the viewport or someone interacts with it, so the first
+  // screen ships no quote code. ?demo= quote states and a #quote link load it at once.
+  const section = document.getElementById("quote");
+  if (section) {
+    let done = false;
+    let io: IntersectionObserver | null = null;
+    const go = () => {
+      if (done) return;
+      done = true;
+      io?.disconnect();
+      import("../../scripts/quote.js");
+    };
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) go(); }, { rootMargin: "800px 0px" });
+      io.observe(section);
+    } else go();
+    for (const t of ["pointerdown", "focusin"]) section.addEventListener(t, go, { once: true });
+    const demo = new URLSearchParams(location.search).get("demo") ?? "";
+    if (location.hash === "#quote" || ["submitting", "server-error", "rate-limited", "success"].includes(demo)) go();
+  }
+</script>
+
+<style>
+  .quote__inner { display: flex; flex-direction: column; gap: var(--spacing-xl); }
+  .quote__copy { display: flex; flex-direction: column; gap: 20px; }
+  .quote__lede { color: var(--color-text-on-dark-muted); max-width: 480px; }
+  .quote__call { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--spacing-lg); color: var(--color-text-on-dark-muted); font-size: var(--type-body-md-size); }
+  .quote__call a {
+    display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent-yellow); text-decoration: none;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  .quote__call a:hover { text-decoration: underline; }
+
+  .quote-card {
+    display: flex; flex-direction: column; gap: 16px; padding: 24px 20px;
+    background: var(--color-bg-page); color: var(--color-text-primary); border-radius: var(--radius-md);
+  }
+  /* The card is light: focus rings go back to green inside it. */
+  .quote-card :focus-visible { outline-color: var(--color-bg-green); }
+  .quote-card__nojs a, .quote-panel__privacy a { color: var(--color-bg-green); font-weight: 600; }
+
+  /* JS off: only the fallback line. JS on: only the form. */
+  .quote-card__nojs { font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+  .quote-card__nojs a { display: inline-flex; align-items: center; min-height: 44px; }
+  .quote-form { display: none; }
+  :global(html.js) .quote-card__nojs { display: none; }
+  :global(html.js) .quote-form { display: block; }
+
+  .quote-form__stack { display: grid; }
+  .quote-panel { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .quote-panel:not(.is-active) { visibility: hidden; }
+  .quote-panel__title:focus { outline: none; }
+  .quote-panel__title:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
+  .quote-panel__privacy { color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  /* Inline padding gives the link a 44px (48px on phones) target without breaking the sentence's line. */
+  .quote-panel__privacy a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+
+  .quote-group { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .quote-group legend { padding: 0; margin-bottom: 10px; }
+  .quote-group__chips { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .quote-group__chips[hidden] { display: none; }
+
+  .quote-actions { display: grid; gap: 10px; }
+  .quote-actions--pair { grid-template-columns: 1fr 1fr; }
+  .quote-result { display: flex; flex-direction: column; gap: 4px; }
+  .quote-result p { font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+  .quote-result p:first-child { font-weight: 600; }
+  /* Demo line under the summary (Prompt 07). Defined here too, not only in the lazy panel CSS, so its reserved
+     space exists from the first paint (the card height never changes). */
+  .quote-demo-note { font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); color: var(--color-text-muted); }
+  .quote-demo-note.is-off { visibility: hidden; }
+
+  .quote-form__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  @media (max-width: 767px) {
+    .quote__call a, .quote-card__nojs a { min-height: 48px; }
+    .quote-panel__privacy a { padding-block: 13px; margin-block: -13px; }
+  }
+  @media (min-width: 768px) {
+    .quote-card { gap: var(--spacing-xl); padding: 40px; }
+    .quote-panel { gap: var(--spacing-xl); }
+    .quote-actions:not(.quote-actions--pair) { display: flex; flex-wrap: wrap; }
+  }
+  @media (min-width: 1200px) {
+    .quote__inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 80px; }
+    .quote__copy { flex: 0 1 632px; }
+    .quote__lede { font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-line); }
+    .quote-card { flex: 0 0 600px; }
+  }
+</style>

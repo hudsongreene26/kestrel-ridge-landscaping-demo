@@ -1,0 +1,43 @@
+---
+// Stats strip (desktop 4:52, phone 7:81). Sample figures, STATIC (no count-up: user decision 2026-12-01).
+// Desktop: four columns, figure display/md green (7.79:1 on white), label body/md muted. Phones: 2 x 2, figure
+// heading/lg, label body/sm. The sample note (phone 7:96) shows at every width; desktop folded it into the last label.
+const stats = [
+  { figure: "4", label: "seasons of work, one crew" },
+  { figure: "6", label: "services, one phone number" },
+  { figure: "1 day", label: "to reply to a quote (demo)" },
+  { figure: "Licensed", label: "and insured (demo)" },
+];
+---
+<section class="stats" id="stats" data-shell="Stats" aria-label="At a glance (sample figures)">
+  <div class="container">
+    <ul class="stats__list" role="list">
+      {stats.map((s) => (
+        <li class="stats__item">
+          <span class="stats__figure">{s.figure}</span>
+          <span class="stats__label">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="stats__note">Figures are samples for a demo site.</p>
+  </div>
+</section>
+
+<style>
+  .stats { padding-block: var(--spacing-2xl) var(--spacing-3xl); }
+  .stats__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-xl) var(--spacing-lg); margin: 0; }
+  .stats__item { display: flex; flex-direction: column; gap: 4px; }
+  .stats__figure {
+    font-family: var(--font-display); color: var(--color-bg-green); font-variant-numeric: tabular-nums;
+    font-size: var(--type-heading-lg-size); line-height: var(--type-heading-lg-line); letter-spacing: var(--type-heading-lg-tracking); font-weight: 600;
+  }
+  .stats__label { color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  .stats__note { margin-top: var(--spacing-xl); color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  @media (min-width: 1000px) {
+    .stats { padding-block: var(--spacing-3xl) var(--spacing-4xl); }
+    .stats__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-xl); }
+    .stats__item { gap: 6px; }
+    .stats__figure { font-size: var(--type-display-md-size); line-height: var(--type-display-md-line); letter-spacing: var(--type-display-md-tracking); font-weight: 700; }
+    .stats__label { font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+// Button (Figma component set 3:14): Style = Primary | Yellow | Outline, Size = Default | Small, pill radius.
+// Default: 18px x 28px padding, 56px tall. Small: 12px x 20px, 44px tall (48px minimum on phones).
+// Renders <a> when href is given, otherwise <button>. `state` forces a visual state for the scaffold-check page only.
+interface Props {
+  variant?: "primary" | "yellow" | "outline";
+  size?: "default" | "small";
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  block?: boolean;
+  state?: "hover" | "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  variant = "primary",
+  size = "default",
+  href,
+  type = "button",
+  disabled = false,
+  block = false,
+  state,
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = ["btn", `btn--${variant}`, `btn--${size}`, block && "btn--block", state && `is-${state}`, className];
+---
+{href && !disabled ? (
+  <a href={href} class:list={classes} {...rest}><slot /></a>
+) : (
+  <button type={type} class:list={classes} disabled={disabled} aria-disabled={disabled ? "true" : undefined} {...rest}><slot /></button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
+    border: 2px solid transparent; border-radius: var(--radius-pill);
+    font-family: var(--font-body); font-size: var(--type-label-button-size); line-height: var(--type-label-button-line);
+    font-weight: 600; text-decoration: none; white-space: nowrap; text-align: center;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Figma pads with a 2px stroke only on Outline (+4px). A transparent 2px border on every style keeps Primary and
+     Yellow at 56/44px while matching the Outline box model. */
+  .btn--default { min-height: 56px; padding: 16px 26px; }
+  .btn--small { min-height: max(44px, var(--control-min)); padding: 10px 18px; }
+  .btn--block { display: flex; width: 100%; }
+
+  .btn--primary { background: var(--color-bg-green); color: var(--color-text-on-dark); }
+  .btn--yellow { background: var(--color-accent-yellow); color: var(--color-text-primary); }
+  .btn--outline { background: transparent; border-color: var(--color-bg-green); color: var(--color-text-primary); }
+
+  /* Hover is not in Figma (assumed): primary to ink, yellow to a deeper amber, outline gets a mist fill. */
+  .btn--primary:hover, .btn--primary.is-hover { background: var(--color-bg-ink); }
+  .btn--yellow:hover, .btn--yellow.is-hover { background: #e0a030; }
+  .btn--outline:hover, .btn--outline.is-hover { background: var(--color-bg-mist); }
+
+  .btn:focus-visible, .btn.is-focus { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+  /* Disabled matches Figma "Submitting" (9:226): the same fill at 60% opacity. */
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+  .btn--primary:disabled:hover { background: var(--color-bg-green); }
+  .btn--yellow:disabled:hover { background: var(--color-accent-yellow); }
+  .btn--outline:disabled:hover { background: transparent; }
+</style>

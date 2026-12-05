@@ -1,0 +1,51 @@
+---
+// Footer (desktop 6:332, phone 8:196): ink band. Logo (white wordmark), links (on-dark-muted A8C9BF), phone in yellow
+// (yellow on ink 8.94:1), and the demo line from the brief in body/sm on-dark-muted.
+import Logo from "./Logo.astro";
+import { site } from "../data/site.js";
+---
+<footer class="site-footer on-dark">
+  <div class="site-footer__inner">
+    <div class="site-footer__row">
+      <Logo tone="dark" />
+      <nav aria-label="Footer">
+        <ul class="site-footer__links" role="list">
+          {site.footerLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="site-footer__phone" href={site.phone.href}>{site.phone.display}</a>
+    </div>
+    <p class="site-footer__demo">{site.demoLine}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--color-bg-ink); color: var(--color-text-on-dark-muted); }
+  .site-footer__inner {
+    display: flex; flex-direction: column; gap: var(--spacing-xl);
+    padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-3xl);
+    max-width: calc(var(--page-max) + 128px); margin-inline: auto;
+  }
+  .site-footer__row { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  .site-footer__links { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 0; }
+  .site-footer__links a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--color-text-on-dark-muted); text-decoration: none;
+    font-size: var(--type-body-md-size); line-height: var(--type-body-md-line);
+  }
+  .site-footer__links a:hover { color: var(--color-text-on-dark); text-decoration: underline; }
+  .site-footer__phone {
+    align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--color-accent-yellow); text-decoration: none; font-weight: 600;
+    font-size: var(--type-label-button-size); line-height: var(--type-label-button-line);
+  }
+  .site-footer__phone:hover { text-decoration: underline; }
+  .site-footer__demo { font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+
+  @media (min-width: 768px) {
+    .site-footer__inner { gap: var(--spacing-2xl); padding: var(--spacing-4xl) var(--page-gutter) var(--spacing-3xl); }
+    .site-footer__row { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-xl); }
+    .site-footer__links { column-gap: var(--spacing-2xl); }
+    .site-footer__phone { align-self: auto; }
+  }
+</style>

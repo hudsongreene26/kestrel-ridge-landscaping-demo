@@ -1,0 +1,35 @@
+{
+  "_note": "The five questions from the Figma FAQ frame (6:231). Only the first answer is written in Figma. Answers 4 and 5 restate facts already in the brief and Figma; answers 2 and 3 are unknown, so they say 'call us' until the owner's verified facts exist. All wording is demo.",
+  "intro": "Answers here are demo wording. A live site uses the owner’s verified facts.",
+  "items": [
+    {
+      "q": "How fast do you plow after a storm?",
+      "a": "In this demo, most driveways are cleared within hours of the snow stopping, in the order of our seasonal contracts. A real business confirms its own timing.",
+      "season": "winter"
+    },
+    {
+      "q": "What is a seasonal snow contract?",
+      "a": "Call us at (507) 555-0178 and we will walk you through it.",
+      "season": "winter",
+      "unknown": true
+    },
+    {
+      "q": "Do you salt, or just plow?",
+      "a": "Call us at (507) 555-0178 and we will walk you through it.",
+      "season": "winter",
+      "unknown": true
+    },
+    {
+      "q": "Can I get a quote with photos?",
+      "a": "Yes. The quote form takes up to 5 photos (JPG, PNG or WebP, up to 8 MB each). In this demo, uploads are deleted automatically.",
+      "season": null,
+      "source": "brief: quote module limits"
+    },
+    {
+      "q": "What areas do you serve?",
+      "a": "The Mankato, Saint Peter and New Ulm areas of southern Minnesota (demo). Not sure if we reach you? Call (507) 555-0178.",
+      "season": null,
+      "source": "Figma Hours frame 6:321"
+    }
+  ]
+}

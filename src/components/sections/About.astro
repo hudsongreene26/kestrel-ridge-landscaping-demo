@@ -1,0 +1,43 @@
+---
+// About (desktop 6:201, phone 8:94). Faceless: the tools photo (sample) + a short owner-less story.
+// Desktop: photo 620 x 520 (radius 32) left, text right, 80px gap. Phones: photo (260 tall) above the text.
+// Credential tag: mist pill, green text (6.75:1 on mist).
+import Photo from "../Photo.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { site } from "../../data/site.js";
+---
+<section class="about section" id="about" data-shell="About" aria-labelledby="about-title">
+  <div class="container about__inner">
+    <div class="about__photo">
+      <Photo image="tools" fill radius="lg" sizes="(min-width: 1200px) 620px, calc(100vw - 32px)" widths={[480, 760, 1152]} />
+    </div>
+    <div class="about__text">
+      <SectionHeading eyebrow="About" heading="A small local crew that shows up when it snows." id="about-title" />
+      <p class="about__lede">A few trucks, a short list of services, and one phone number that gets answered. We keep it simple so you always know who is coming and when.</p>
+      <p class="about__note">Names, crew photos and years in business are added once a real owner supplies them. This is a demo business.</p>
+      <p class="about__tag">{site.credential}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__inner { display: flex; flex-direction: column; gap: 20px; }
+  .about__photo { position: relative; height: 260px; }
+  .about__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-lg); }
+  .about__lede { color: var(--color-text-muted); }
+  .about__note { color: var(--color-text-muted); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+  .about__tag {
+    padding: 8px 14px; border-radius: var(--radius-pill); background: var(--color-bg-mist); color: var(--color-bg-green);
+    font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); font-weight: 600;
+  }
+  @media (min-width: 768px) { .about__photo { height: 400px; } }
+  @media (min-width: 1200px) {
+    .about { padding-top: var(--spacing-4xl); }
+    .about__inner { flex-direction: row; align-items: center; gap: 80px; }
+    .about__photo { flex: 0 0 620px; height: 520px; }
+    .about__text { gap: 20px; }
+    .about__lede, .about__note { max-width: 540px; }
+    .about__lede { font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-line); }
+    .about__tag { padding: 10px 16px; }
+  }
+</style>

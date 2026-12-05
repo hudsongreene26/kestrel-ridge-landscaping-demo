@@ -1,0 +1,41 @@
+---
+// Textarea: the Field look (3:35) on a multi-line control ("Anything we should know?" in quote step 2, 9:157).
+// Shares the .field styles from Field.astro (global), so the states match exactly.
+interface Props {
+  id: string;
+  label: string;
+  name?: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  rows?: number;
+  maxlength?: number;
+  required?: boolean;
+  disabled?: boolean;
+  state?: "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  id, label, name = id, value = "", placeholder, hint, error, rows = 4, maxlength, required = false,
+  disabled = false, state, class: className, ...rest
+} = Astro.props;
+const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+---
+<div class:list={["field", error && "has-error", state && `is-${state}`, className]}>
+  <label class="field__label" for={id}>{label}{required && <span class="field__req" aria-hidden="true"> *</span>}</label>
+  {hint && <p class="field__hint" id={`${id}-hint`}>{hint}</p>}
+  <textarea
+    class="field__control field__control--area"
+    id={id} name={name} rows={rows} placeholder={placeholder} maxlength={maxlength}
+    required={required} disabled={disabled}
+    aria-invalid={error ? "true" : undefined} aria-describedby={describedBy}
+    {...rest}
+  >{value}</textarea>
+  {error && <p class="field__error" id={`${id}-error`}>{error}</p>}
+</div>
+
+<style>
+  .field__control--area { resize: vertical; min-height: 120px; }
+</style>

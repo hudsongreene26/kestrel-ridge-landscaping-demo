@@ -1,0 +1,283 @@
+---
+// Projects (desktop 6:147, tablet 17:84, phone 8:54; filtered Winter 17:197; empty + loading 9:229).
+// Masonry of the seven sample tiles from src/data/projects.json plus the yellow "Your yard next." tile. Every tile is a
+// labeled sample: white caption pill with the season dot.
+// Desktop: three columns (Prompt 04b, seven tiles: A: 500 + 500, B: 300 + 400 + 300, C: 300 + 300 + CTA 400; the
+// Figma frame had five: A 500 + 300, B 300 + 500, C 400 + CTA 400). Tablet and phones: two balanced columns,
+// the yellow tile is replaced by a full-width "Get a free quote" button (phone frame 8:92).
+// Prompt 04 (src/scripts/gallery.js): season + service filter rows (AND), a count line (live region), ?gs= / ?gv= URL
+// state, an empty state, a ?demo=loading skeleton and a native <dialog> lightbox. All of it is progressive
+// enhancement: the filter rows, count line, tile buttons, empty state and skeleton ship `hidden`, so with JavaScript
+// off the gallery is the complete static grid of prompt 02 and nothing is a button.
+// The service row is not drawn as its own frame (9:229 only shows one service chip, "Patios"): it reuses Chip, no dot.
+import SectionHeading from "../SectionHeading.astro";
+import Chip from "../Chip.astro";
+import SeasonChip from "../SeasonChip.astro";
+import Photo from "../Photo.astro";
+import Button from "../Button.astro";
+import Skeleton from "../Skeleton.astro";
+import data from "../../data/projects.json";
+import { site } from "../../data/site.js";
+import { siteConfig } from "../../../site.config.js";
+
+const cols = ["a", "b", "c"].map((c) => data.projects.filter((p) => p.column === c));
+const dot = (season) => `var(${siteConfig.seasons[season].dotToken})`;
+const serviceById = Object.fromEntries(site.services.map((s) => [s.id, s]));
+// Labels the script needs (season and service words for the count line, empty state and lightbox tags).
+const labels = {
+  seasons: Object.fromEntries(siteConfig.seasonOrder.map((s) => [s, siteConfig.seasons[s].label])),
+  services: Object.fromEntries(site.services.map((s) => [s.slug, { id: s.id, noun: s.noun, title: s.title }])),
+};
+const total = data.projects.length;
+const tileSizes = "(min-width: 1440px) 421px, (min-width: 1200px) 30vw, 50vw";
+---
+<section class="projects section" id="projects" data-shell="Projects" aria-labelledby="projects-title">
+  <div class="container">
+    <div class="projects__head">
+      <SectionHeading eyebrow="Projects (samples)" heading="A look at the work, by season." id="projects-title" />
+      <div class="projects__filters" hidden data-gallery-filters>
+        <div class="projects__row projects__row--season" role="group" aria-label="Filter projects by season">
+          <Chip label="All seasons" selected data-gs="" />
+          {siteConfig.seasonOrder.map((s) => <SeasonChip season={s} data-gs={s} />)}
+        </div>
+        <div class="projects__row projects__row--service" role="group" aria-label="Filter projects by service">
+          <Chip label="All services" selected data-gv="" />
+          {site.services.map((s) => <Chip label={s.chip} data-gv={s.slug} />)}
+        </div>
+      </div>
+      <p class="projects__count" aria-live="polite" hidden data-gallery-count>{total} sample projects</p>
+    </div>
+
+    <div class="projects__gallery" data-gallery data-labels={JSON.stringify(labels)}>
+      <div class="masonry" data-masonry>
+        <div class="projects__empty" hidden data-gallery-empty>
+          <h3 class="projects__empty-title t-heading-md" tabindex="-1" data-gallery-empty-title>No projects yet</h3>
+          <p class="projects__empty-text">Try another season, or send us your yard and we will quote it.</p>
+          <div class="projects__empty-actions">
+            <Button variant="outline" data-gallery-clear>Clear filters</Button>
+            <Button href={site.primaryCta.href}>{site.primaryCta.label}</Button>
+          </div>
+        </div>
+        {cols.map((col, ci) => (
+          <div class="masonry__col" data-col={ci}>
+            {col.map((p) => (
+              <figure
+                class:list={["tile", `tile--${p.size}`]}
+                data-tile={p.id}
+                data-season={p.seasons[0]}
+                data-seasons={p.seasons.join(" ")}
+                data-service={p.service}
+                data-size={p.size}
+                data-caption={p.caption}
+                data-caption-full={p.captionFull}
+              >
+                <Photo image={p.image} alt={p.alt} fill sizes={tileSizes} widths={[360, 560, 860, 1376]} />
+                <figcaption class="tile__caption" style={`--chip-dot: ${dot(p.seasons[0])}`}>
+                  <span class="tile__dot" aria-hidden="true"></span>
+                  <span class="tile__short" aria-hidden="true">{p.captionShort}</span>
+                  <span class="tile__full">{p.caption}</span>
+                </figcaption>
+                <button type="button" class="tile__open" hidden aria-haspopup="dialog" aria-label={`View larger: ${p.caption}`} data-tile-open></button>
+              </figure>
+            ))}
+            {ci === 2 && (
+              <div class="tile tile--mid tile--cta" data-tile-cta>
+                <p class="tile__cta-title">Your yard next.</p>
+                <div class="tile__cta-body">
+                  <p>Tell us the season and what you need. We reply within one business day (demo).</p>
+                  <Button href={site.primaryCta.href}>{site.primaryCta.label}</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div class="projects__skeleton" hidden aria-hidden="true" data-gallery-skeleton>
+        {[["tall", "tall"], ["short", "mid", "short"], ["short", "short", "mid"]].map((sizes) => (
+          <div class="projects__skeleton-col">
+            {sizes.map((s) => <div class:list={["projects__skeleton-tile", `tile--${s}`]}><Skeleton height="100%" /></div>)}
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="projects__sample-note" aria-hidden="true">All project photos are AI-generated samples, not real jobs.</p>
+    <div class="projects__mobile-cta"><Button href={site.primaryCta.href} block>{site.primaryCta.label}</Button></div>
+  </div>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-caption" aria-describedby="lightbox-full" data-lightbox>
+    <div class="lightbox__inner">
+      <div class="lightbox__bar">
+        <p class="lightbox__pos" data-lightbox-pos></p>
+        <Button variant="outline" size="small" autofocus data-lightbox-close>Close</Button>
+      </div>
+      <div class="lightbox__media" data-lightbox-media></div>
+      <div class="lightbox__meta">
+        <div class="lightbox__text">
+          <p class="lightbox__caption t-heading-md" id="lightbox-caption" data-lightbox-caption></p>
+          <p class="visually-hidden" id="lightbox-full" data-lightbox-full></p>
+          <ul class="lightbox__tags" role="list" aria-label="Tags">
+            <li class="lightbox__tag" data-lightbox-season><span class="tile__dot" aria-hidden="true"></span><span></span></li>
+            <li class="lightbox__tag" data-lightbox-service></li>
+          </ul>
+        </div>
+        <div class="lightbox__actions">
+          <Button variant="outline" size="small" data-lightbox-prev>Previous</Button>
+          <Button variant="outline" size="small" data-lightbox-next>Next</Button>
+          <Button href={site.primaryCta.href} size="small" data-lightbox-quote>{site.primaryCta.label}</Button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import "../../scripts/gallery.js";
+</script>
+
+<style>
+  .projects__head { display: flex; flex-direction: column; gap: var(--spacing-xl); }
+  .projects__filters { display: flex; flex-direction: column; gap: var(--spacing-md); }
+  .projects__filters[hidden], .projects__count[hidden] { display: none; }
+  /* With JavaScript on (html.js is set inline in <head>, before first paint) the rows take their space from the start,
+     so the script removing `hidden` later moves nothing. With JavaScript off they stay hidden. */
+  :global(html.js) .projects__filters[hidden] { display: flex; }
+  :global(html.js) .projects__count[hidden] { display: block; }
+  .projects__row { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .projects__count { margin-top: calc(-1 * var(--spacing-md)); color: var(--color-text-muted); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+
+  /* Phones/tablet: two columns. The three column wrappers dissolve (display: contents) and CSS columns balance them. */
+  .projects__gallery { position: relative; }
+  .masonry { margin-top: var(--spacing-xl); columns: 2; column-gap: 12px; }
+  .masonry__col { display: contents; }
+  .masonry__col[hidden] { display: none; }
+  .tile {
+    position: relative; display: flex; align-items: flex-end; margin: 0 0 12px; padding: 10px;
+    border-radius: var(--radius-md); overflow: hidden; break-inside: avoid; background: var(--color-bg-mist);
+  }
+  .tile[hidden] { display: none; }
+  .tile--tall { height: 300px; }
+  .tile--mid, .tile--short { height: 200px; }
+  .tile__caption {
+    position: relative; display: inline-flex; align-items: center; gap: var(--spacing-sm); max-width: 100%;
+    padding: 6px 10px; border-radius: var(--radius-pill); background: var(--color-bg-page); color: var(--color-text-primary);
+    font-size: var(--type-label-chip-size); line-height: 18px; font-weight: 600;
+  }
+  .tile__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--chip-dot); }
+  /* Phones: the short caption is shown; the full caption stays for screen readers (visually hidden). */
+  .tile__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 768px) {
+    .tile__short { display: none; }
+    .tile__full { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  }
+  .tile--cta { display: none; }
+
+  /* The tile button (JS only) covers the whole tile; the photo and caption stay visible under it. */
+  .tile__open {
+    position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit;
+    background: transparent; cursor: zoom-in;
+  }
+  .tile__open[hidden] { display: none; }
+  .tile__open:focus-visible { outline: var(--focus-ring); outline-offset: calc(-1 * var(--focus-offset) - 3px); }
+  .tile.is-in { animation: tile-in 150ms ease-out both; }
+  @keyframes tile-in { from { opacity: 0; } }
+
+  /* Empty state (9:238): mist box, centred column, heading/md, outline "Clear filters" first, then the quote button. */
+  .projects__empty {
+    column-span: all; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 12px;
+    padding: var(--spacing-2xl) var(--spacing-xl); border-radius: var(--radius-md); background: var(--color-bg-mist); text-align: center;
+  }
+  .projects__empty[hidden] { display: none; }
+  .projects__empty-title { max-width: 300px; }
+  .projects__empty-title:focus { outline: none; }
+  .projects__empty-title:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  .projects__empty-text { max-width: 300px; color: var(--color-text-muted); }
+  .projects__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-sm); margin-top: 4px; }
+
+  /* Loading skeleton (9:244, ?demo=loading only): lies over the grid, which keeps its size (visibility only). */
+  .projects__gallery.is-loading .masonry { visibility: hidden; }
+  .projects__skeleton { position: absolute; inset: var(--spacing-xl) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+  .projects__skeleton[hidden] { display: none; }
+  .projects__skeleton-col { display: flex; flex-direction: column; gap: 12px; }
+  .projects__skeleton-col:nth-child(3) { display: none; }
+
+  /* Phones: short captions drop "(sample)", so this visible line labels every photo (screen readers get the full
+     per-tile caption, hence aria-hidden here). From 768px every caption carries "(sample)" and the line hides. */
+  .projects__sample-note { color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  @media (min-width: 768px) { .projects__sample-note { display: none; } }
+  .projects__mobile-cta { margin-top: var(--spacing-md); }
+
+  @media (min-width: 768px) {
+    .masonry { column-gap: var(--spacing-xl); }
+    .tile, .projects__empty { margin-bottom: var(--spacing-xl); }
+    .tile { padding: var(--spacing-lg); }
+    .tile--tall { height: 420px; }
+    .tile--mid, .tile--short { height: 280px; }
+    .tile__caption { padding: 8px 14px; font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); }
+    .projects__skeleton { inset: var(--spacing-xl) 0 0; gap: var(--spacing-xl); }
+    .projects__skeleton-col { gap: var(--spacing-xl); }
+  }
+
+  @media (min-width: 1200px) {
+    /* Row 1: heading | season row (as in 6:147). Row 2: count line | service row (assumed, not drawn). */
+    .projects__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--spacing-md) var(--spacing-3xl); }
+    .projects__filters, :global(html.js) .projects__filters[hidden] { display: contents; }
+    .projects__row--season { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+    .projects__row--service { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; }
+    .projects__count { grid-column: 1; grid-row: 2; align-self: center; margin-top: 0; }
+    .masonry { columns: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xl); margin-top: 40px; }
+    .masonry__col { display: flex; flex-direction: column; gap: var(--spacing-xl); }
+    .tile, .projects__empty { margin: 0; }
+    .projects__empty { grid-column: span 2; align-self: start; padding: var(--spacing-3xl) var(--spacing-2xl); }
+    .tile--tall { height: 500px; }
+    .tile--mid { height: 400px; }
+    .tile--short { height: 300px; }
+    .tile--cta {
+      display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+      padding: var(--spacing-2xl); background: var(--color-accent-yellow); color: var(--color-text-primary);
+    }
+    .tile__cta-title {
+      font-family: var(--font-display); font-weight: 700; max-width: 330px;
+      font-size: var(--type-display-md-size); line-height: var(--type-display-md-line); letter-spacing: var(--type-display-md-tracking);
+    }
+    .tile__cta-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-lg); max-width: 330px; }
+    .projects__mobile-cta { display: none; }
+    .projects__skeleton { inset: 40px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .projects__skeleton-col:nth-child(3) { display: flex; }
+  }
+
+  /* Lightbox: native modal <dialog>. Photo with object-fit: contain on ink, caption, tags, actions. */
+  .lightbox {
+    width: min(1100px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0;
+    border: 0; border-radius: var(--radius-md); background: var(--color-bg-page); color: var(--color-text-primary); overflow: auto;
+  }
+  .lightbox::backdrop { background: rgb(22 34 31 / 0.8); }
+  .lightbox[open], .lightbox[open]::backdrop { animation: lightbox-in 150ms ease-out; }
+  @keyframes lightbox-in { from { opacity: 0; } }
+  .lightbox__inner { display: flex; flex-direction: column; gap: var(--spacing-md); padding: var(--spacing-md); }
+  .lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); }
+  .lightbox__pos { color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  .lightbox__media { height: min(42dvh, 640px); border-radius: var(--radius-sm); background: var(--color-bg-ink); overflow: hidden; }
+  .lightbox__media :global(picture) { display: block; width: 100%; height: 100%; }
+  .lightbox__media :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .lightbox__meta { display: flex; flex-direction: column; gap: var(--spacing-md); }
+  .lightbox__text { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+  .lightbox__tags { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); margin: 0; padding: 0; list-style: none; }
+  .lightbox__tag {
+    display: inline-flex; align-items: center; gap: var(--spacing-sm); padding: 6px 12px; border-radius: var(--radius-pill);
+    background: var(--color-bg-mist); font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); font-weight: 600;
+  }
+  .lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .lightbox__actions > :last-child { margin-left: auto; }
+  @media (min-width: 768px) {
+    .lightbox__inner { padding: var(--spacing-xl); gap: 20px; }
+    .lightbox__media { height: min(62dvh, 640px); }
+    .lightbox__meta { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    .lightbox__actions { flex-wrap: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile.is-in, .lightbox[open], .lightbox[open]::backdrop { animation: none; }
+  }
+  /* The page behind the modal does not scroll. The scrollbar's gutter is kept while it is locked, so a classic
+     (space-taking) scrollbar disappearing does not shift the page sideways. Only while the dialog is open. */
+  :global(html:has(dialog[open])) { overflow: hidden; scrollbar-gutter: stable; }
+</style>

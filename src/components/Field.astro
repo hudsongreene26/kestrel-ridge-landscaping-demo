@@ -1,0 +1,67 @@
+---
+// Field (Figma component set 3:35): State = Default | Focus | Error.
+// Label (label/field, 14/20 Medium) 8px above an input: 16px padding, radius 12, white fill.
+// Default border 1.5px field (6F817B); focus 3px green; error 3px error red plus a 14px error line below.
+// The extra 1.5px on focus/error is drawn with an inset shadow so the box never changes size (no layout shift).
+// `state` forces a look for the scaffold-check page only; real focus uses :focus-visible / :focus.
+interface Props {
+  id: string;
+  label: string;
+  type?: string;
+  name?: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  autocomplete?: string;
+  inputmode?: string;
+  state?: "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  id, label, type = "text", name = id, value, placeholder, hint, error, required = false, disabled = false,
+  autocomplete, inputmode, state, class: className, ...rest
+} = Astro.props;
+const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+---
+<div class:list={["field", error && "has-error", state && `is-${state}`, disabled && "is-disabled", className]}>
+  <label class="field__label" for={id}>{label}{required && <span class="field__req" aria-hidden="true"> *</span>}</label>
+  {hint && <p class="field__hint" id={`${id}-hint`}>{hint}</p>}
+  <input
+    class="field__control"
+    id={id} name={name} type={type} value={value} placeholder={placeholder}
+    required={required} disabled={disabled} autocomplete={autocomplete} inputmode={inputmode}
+    aria-invalid={error ? "true" : undefined} aria-describedby={describedBy}
+    {...rest}
+  />
+  {error && <p class="field__error" id={`${id}-error`}>{error}</p>}
+</div>
+
+<style is:global>
+  .field { display: flex; flex-direction: column; gap: var(--spacing-sm); width: 100%; }
+  .field__label { font-size: var(--type-label-field-size); line-height: var(--type-label-field-line); font-weight: 500; color: var(--color-text-primary); }
+  .field__req { color: var(--color-status-error); }
+  .field__hint { font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); color: var(--color-text-muted); margin-top: -4px; }
+  .field__control {
+    width: 100%; min-height: 58px; padding: 16px;
+    font-size: var(--type-body-md-size); line-height: var(--type-body-md-line);
+    color: var(--color-text-primary); background: var(--color-bg-page);
+    border: 1.5px solid var(--color-border-field); border-radius: var(--radius-sm);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+    appearance: none;
+  }
+  /* 16px input text prevents iOS zoom-on-focus; on phones body text is 18 but Figma keeps fields at 16. */
+  .field__control::placeholder { color: var(--color-text-muted); opacity: 1; }
+  .field__control:hover { border-color: var(--color-text-primary); }
+  .field__control:focus, .field.is-focus .field__control {
+    outline: none; border-color: var(--color-bg-green); box-shadow: inset 0 0 0 1.5px var(--color-bg-green);
+  }
+  .field.has-error .field__control { border-color: var(--color-status-error); box-shadow: inset 0 0 0 1.5px var(--color-status-error); }
+  .field.has-error .field__control:focus { box-shadow: inset 0 0 0 1.5px var(--color-status-error), 0 0 0 3px var(--color-bg-page), 0 0 0 5px var(--color-bg-green); }
+  .field__error { font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); color: var(--color-status-error); }
+  .field__control:disabled { background: var(--color-bg-mist); color: var(--color-text-muted); cursor: not-allowed; }
+  .field__control:disabled:hover { border-color: var(--color-border-field); }
+</style>

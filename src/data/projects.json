@@ -1,0 +1,110 @@
+{
+  "_note": "Gallery tiles for Home (Figma Projects 6:147). Every project is a labeled sample, never a real job. Seven samples (Prompt 04b added lawn care and retaining walls, so every service filter has a project). Listed in column order, which is also the lightbox order. caption: visible caption from 768px and in the lightbox, verbatim from the frame, always ends in \"(sample)\". captionShort: visible phone caption (8:54); the season dot stays and screen readers get caption, and a line under the grid labels every photo as a sample. captionFull: the screen-reader description used for the tile button name and the lightbox (Prompt 04). seasons: one season (array for later multi-season projects). service: an id from src/data/site.js services (filters, Prompt 04). image: key in src/data/images.js; alt: the photo's alt text (same as the image registry). column/size place each tile in the desktop masonry when no filter is active (column A, B, C; tall 500, mid 400, short 300 px). Prompt 04b layout: A tall + tall (1032 px), B short + mid + short (1064), C short + short + the yellow mid CTA tile (1064).",
+  "projects": [
+    {
+      "id": "winter-walkway",
+      "caption": "Winter · Walkway and steps (sample)",
+      "captionShort": "Walkway",
+      "captionFull": "Sample project, Winter: walkway and steps cleared of snow. Service: snow and ice management. AI-generated image, not a real job.",
+      "seasons": [
+        "winter"
+      ],
+      "service": "snow-ice",
+      "image": "heroWinter",
+      "alt": "Sample image: a shoveled stone walkway through fresh snow, leading to a navy two-story house with a covered porch",
+      "column": "a",
+      "size": "tall",
+      "sample": true
+    },
+    {
+      "id": "summer-patio",
+      "caption": "Summer · Patio and fire pit (sample)",
+      "captionShort": "Patio",
+      "captionFull": "Sample project, Summer: stone patio and fire pit. Service: patios and walkways. AI-generated image, not a real job.",
+      "seasons": [
+        "summer"
+      ],
+      "service": "patios-walkways",
+      "image": "patio",
+      "alt": "Sample image: a round stone patio with a fire pit and a low stone seat wall, edged by grasses and trees",
+      "column": "a",
+      "size": "tall",
+      "sample": true
+    },
+    {
+      "id": "spring-mulch",
+      "caption": "Spring · Mulch and planting (sample)",
+      "captionShort": "Planting",
+      "captionFull": "Sample project, Spring: mulch and planting. Service: garden beds and planting. AI-generated image, not a real job.",
+      "seasons": [
+        "spring"
+      ],
+      "service": "garden-beds",
+      "image": "heroSpring",
+      "alt": "Sample image: a brick ranch house in spring with a flowering pink tree, a green lawn and a curved paver path",
+      "column": "b",
+      "size": "short",
+      "sample": true
+    },
+    {
+      "id": "fall-wall",
+      "caption": "Fall · Two-tier block wall with steps (sample)",
+      "captionShort": "Wall",
+      "captionFull": "Sample project, Fall: a two-tier block retaining wall with built-in steps in front of a brick ranch house. Service: retaining walls. AI-generated image, not a real job.",
+      "seasons": [
+        "fall"
+      ],
+      "service": "retaining-walls",
+      "image": "wall",
+      "alt": "Sample image: a two-tier retaining wall of gray blocks with stone steps up the middle and planted beds on each tier, a gravel strip at its base, and a brick ranch house behind with trees turning orange",
+      "column": "b",
+      "size": "mid",
+      "sample": true
+    },
+    {
+      "id": "winter-driveway",
+      "caption": "Winter · Driveway plowing (sample)",
+      "captionShort": "Driveway",
+      "captionFull": "Sample project, Winter: driveway plowing. Service: snow and ice management. AI-generated image, not a real job.",
+      "seasons": [
+        "winter"
+      ],
+      "service": "snow-ice",
+      "image": "driveway",
+      "alt": "Sample image: a plowed asphalt driveway between snowbanks, leading to a gray house with a two-car garage",
+      "column": "b",
+      "size": "short",
+      "sample": true
+    },
+    {
+      "id": "fall-cleanup",
+      "caption": "Fall · Cleanup and beds (sample)",
+      "captionShort": "Cleanup",
+      "captionFull": "Sample project, Fall: leaf cleanup and garden beds. Service: spring and fall cleanup. AI-generated image, not a real job.",
+      "seasons": [
+        "fall"
+      ],
+      "service": "cleanup",
+      "image": "heroFall",
+      "alt": "Sample image: a white farmhouse in fall with a red maple, raked leaf piles and a rake on the lawn",
+      "column": "c",
+      "size": "short",
+      "sample": true
+    },
+    {
+      "id": "summer-lawn",
+      "caption": "Summer · Striped lawn and edged walk (sample)",
+      "captionShort": "Lawn",
+      "captionFull": "Sample project, Summer: a striped lawn, a freshly edged walk and a hosta bed in front of a tan split-level house. Service: lawn care and mowing. AI-generated image, not a real job.",
+      "seasons": [
+        "summer"
+      ],
+      "service": "lawn-care",
+      "image": "lawn",
+      "alt": "Sample image: a mown lawn with light and dark stripes beside a curved concrete walk, an edged bed of hostas and daylilies, and a tan split-level house behind",
+      "column": "c",
+      "size": "short",
+      "sample": true
+    }
+  ]
+}

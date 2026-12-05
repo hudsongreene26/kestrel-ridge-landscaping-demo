@@ -1,0 +1,68 @@
+---
+// Photo: responsive image (AVIF and WebP with a JPEG fallback, via astro:assets <Picture>) in a rounded frame,
+// with the optional "Sample image (AI-generated)" badge (Figma 4:30: ink pill at 90% opacity, white 14/20 SemiBold,
+// top right on desktop, top left on phones). The frame reserves its box with aspect-ratio (or the parent's height
+// when `fill` is set), and the <img> carries width/height, so nothing shifts while it loads.
+import { Picture } from "astro:assets";
+import { images } from "../data/images.js";
+
+interface Props {
+  image: keyof typeof images;
+  /** Overrides the registry alt text (the gallery keeps its own alt per project in projects.json). */
+  alt?: string;
+  /** CSS aspect-ratio for the frame. Ignored when `fill` is true. */
+  ratio?: string;
+  /** Fill the parent box (the parent sets the size). */
+  fill?: boolean;
+  radius?: "md" | "lg";
+  badge?: boolean;
+  badgePosition?: "start" | "end";
+  sizes?: string;
+  widths?: number[];
+  loading?: "lazy" | "eager";
+  priority?: boolean;
+  class?: string;
+}
+const {
+  image, alt, ratio = "16 / 9", fill = false, radius = "md", badge = false, badgePosition = "end",
+  sizes = "100vw", widths = [480, 800, 1200], loading = "lazy", priority = false, class: className,
+} = Astro.props;
+const img = images[image];
+const usable = widths.filter((w) => w <= img.file.width);
+if (!usable.includes(img.file.width) && widths.some((w) => w > img.file.width)) usable.push(img.file.width);
+---
+<figure class:list={["photo", `photo--r-${radius}`, fill && "photo--fill", className]} style={fill ? undefined : `aspect-ratio: ${ratio}`} data-image={image}>
+  <Picture
+    src={img.file}
+    alt={alt ?? img.alt}
+    formats={["avif", "webp"]}
+    fallbackFormat="jpg"
+    widths={usable}
+    sizes={sizes}
+    loading={priority ? "eager" : loading}
+    decoding={priority ? "sync" : "async"}
+    fetchpriority={priority ? "high" : undefined}
+    class="photo__img"
+    pictureAttributes={{ class: "photo__picture" }}
+  />
+  {badge && <figcaption class:list={["photo__badge", `photo__badge--${badgePosition}`]}>{img.label}</figcaption>}
+</figure>
+
+<style>
+  .photo { position: relative; overflow: hidden; background: var(--color-bg-mist); margin: 0; }
+  .photo--fill { position: absolute; inset: 0; }
+  .photo--r-md { border-radius: var(--radius-md); }
+  .photo--r-lg { border-radius: var(--radius-lg); }
+  .photo :global(.photo__picture) { display: block; width: 100%; height: 100%; }
+  .photo :global(.photo__img) { width: 100%; height: 100%; object-fit: cover; }
+  .photo__badge {
+    position: absolute; top: var(--spacing-lg); left: var(--spacing-lg); padding: 6px 12px; border-radius: var(--radius-pill);
+    background: rgb(22 34 31 / 0.9); color: var(--color-text-on-dark);
+    font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); font-weight: 600; white-space: nowrap;
+  }
+  @media (min-width: 768px) {
+    .photo__badge { top: var(--spacing-xl); padding: 8px 14px; }
+    .photo__badge--start { left: var(--spacing-xl); }
+    .photo__badge--end { left: auto; right: var(--spacing-xl); }
+  }
+</style>

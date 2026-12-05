@@ -1,0 +1,4 @@
+# Portfolio demo of a fictional business. Crawling is allowed on purpose: every page and response carries
+# "noindex, nofollow" (meta tag + X-Robots-Tag), and a crawler must be able to fetch a page to see that.
+User-agent: *
+Allow: /

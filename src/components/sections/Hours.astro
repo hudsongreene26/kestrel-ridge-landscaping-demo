@@ -1,0 +1,40 @@
+---
+// Hours and service area (desktop 6:311, phone 8:179). Three mist cards with the exact lines from 6:311, from
+// src/data/site.js. Phone number is a tel: link; the email is plain text (.example cannot receive mail).
+import SectionHeading from "../SectionHeading.astro";
+import { site } from "../../data/site.js";
+---
+<section class="hours section" id="hours" data-shell="Hours" aria-labelledby="hours-title">
+  <div class="container">
+    <SectionHeading eyebrow="Hours and area" heading="When we answer, and where we go." id="hours-title" />
+    <div class="hours__cards">
+      <div class="hours__card">
+        <h3 class="t-heading-md">Hours (demo)</h3>
+        <ul role="list">{site.hours.map((h) => <li>{h.text}</li>)}</ul>
+      </div>
+      <div class="hours__card">
+        <h3 class="t-heading-md">Service area</h3>
+        <ul role="list">{site.serviceAreas.map((a) => <li>{a}</li>)}</ul>
+      </div>
+      <div class="hours__card">
+        <h3 class="t-heading-md">Contact</h3>
+        <ul role="list">
+          <li><a href={site.phone.href}>{site.phone.display}</a></li>
+          <li>{site.email}</li>
+          <li>{site.replyPromise}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hours__cards { display: grid; gap: var(--spacing-lg); margin-top: var(--spacing-lg); align-items: start; }
+  .hours__card { display: flex; flex-direction: column; gap: var(--spacing-md); padding: var(--spacing-xl); border-radius: var(--radius-md); background: var(--color-bg-mist); }
+  .hours__card ul { display: flex; flex-direction: column; gap: var(--spacing-md); margin: 0; padding: 0; color: var(--color-text-muted); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+  .hours__card a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -9px; color: var(--color-bg-green); font-weight: 600; }
+  @media (min-width: 900px) {
+    .hours__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xl); margin-top: 40px; }
+    .hours__card { padding: var(--spacing-2xl); }
+  }
+</style>

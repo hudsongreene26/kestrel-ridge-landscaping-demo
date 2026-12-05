@@ -1,0 +1,28 @@
+---
+// Home (Prompt 02): the complete static page from the Figma frames (desktop 4:2, tablet 17:84, phone 7:45).
+// Prompt 03 adds the hero season switcher (Hero.astro + src/scripts/season-switcher.js). No filtering, no quote
+// logic, no count-up yet. Complete and readable with JavaScript off.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/sections/Hero.astro";
+import Stats from "../components/sections/Stats.astro";
+import Services from "../components/sections/Services.astro";
+import Process from "../components/sections/Process.astro";
+import Projects from "../components/sections/Projects.astro";
+import About from "../components/sections/About.astro";
+import Reviews from "../components/sections/Reviews.astro";
+import Faq from "../components/sections/Faq.astro";
+import QuoteSection from "../components/sections/QuoteSection.astro";
+import Hours from "../components/sections/Hours.astro";
+---
+<BaseLayout>
+  <Hero />
+  <Stats />
+  <Services />
+  <Process />
+  <Projects />
+  <About />
+  <Reviews />
+  <Faq />
+  <QuoteSection />
+  <Hours />
+</BaseLayout>

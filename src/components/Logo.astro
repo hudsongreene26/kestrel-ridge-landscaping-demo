@@ -1,0 +1,26 @@
+---
+// Logo (4:4 / 6:334 / 7:47): yellow mark (src/assets/logo-mark.svg, downloaded from Figma node 4:5) and the
+// "Kestrel Ridge" wordmark in heading/md. Mark is 28px on desktop, 24px on phones. Links home.
+import mark from "../assets/logo-mark.svg";
+import { site } from "../data/site.js";
+interface Props { tone?: "light" | "dark" }
+const { tone = "light" } = Astro.props;
+---
+<a class:list={["logo", tone === "dark" && "logo--dark"]} href="/" aria-label={`${site.name}, home`}>
+  <img class="logo__mark" src={mark.src} width="28" height="28" alt="" />
+  <span class="logo__word" aria-hidden="true">{site.shortName}</span>
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: var(--spacing-sm); text-decoration: none; color: var(--color-text-primary); min-height: 44px; }
+  .logo--dark { color: var(--color-text-on-dark); }
+  .logo__mark { width: 24px; height: 24px; }
+  .logo__word {
+    font-family: var(--font-display); font-weight: 600; white-space: nowrap;
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  @media (min-width: 768px) {
+    .logo { gap: 10px; }
+    .logo__mark { width: 28px; height: 28px; }
+  }
+</style>

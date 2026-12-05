@@ -1,0 +1,98 @@
+---
+// Services (desktop 6:85, tablet 17:84, phone 7:97). Six services from src/data/site.js, copy verbatim from 6:85.
+// Card 01 is the ink card with the yellow "Winter focus" tag (number in yellow on ink, 8.94:1); the rest are mist
+// cards with green numbers. Desktop: row 1 = big ink card (808) + two stacked (480); row 2 = three equal (260 tall).
+// Tablet: two equal columns. Phones: one column.
+import SectionHeading from "../SectionHeading.astro";
+import { site } from "../../data/site.js";
+
+const [first, ...rest] = site.services;
+const num = (i) => String(i + 1).padStart(2, "0");
+---
+<section class="services section" id="services" data-shell="Services" aria-labelledby="services-title">
+  <div class="container">
+    <SectionHeading eyebrow="Services" heading="Six services, four seasons." id="services-title" />
+    <ul class="services__grid" role="list">
+      <li class="service service--feature" data-service={first.id}>
+        <div class="service__top">
+          <span class="service__num">{num(0)}</span>
+          {first.focus && <span class="service__tag">{first.focus}</span>}
+        </div>
+        <div class="service__body">
+          <h3 class="service__title">{first.title}</h3>
+          <p class="service__text">{first.blurb}</p>
+        </div>
+      </li>
+      {rest.map((s, i) => (
+        <li class:list={["service", i < 2 ? "service--stack" : "service--row"]} data-service={s.id}>
+          <div class="service__top"><span class="service__num">{num(i + 1)}</span></div>
+          <div class="service__body">
+            <h3 class="service__title">{s.title}</h3>
+            <p class="service__text">{s.blurb}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services { padding-top: var(--spacing-2xl); }
+  .services__grid { display: grid; grid-template-columns: 1fr; gap: var(--spacing-xl); margin-top: var(--spacing-xl); }
+  .service {
+    display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-md);
+    padding: var(--spacing-xl); border-radius: var(--radius-md); background: var(--color-bg-mist);
+  }
+  .service__top { display: flex; align-items: center; gap: var(--spacing-md); }
+  .service__num {
+    font-family: var(--font-display); font-weight: 600; color: var(--color-bg-green);
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  .service__tag {
+    padding: 5px 12px; border-radius: var(--radius-pill); background: var(--color-accent-yellow); color: var(--color-text-primary);
+    font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); font-weight: 600;
+  }
+  .service__body { display: flex; flex-direction: column; gap: 10px; }
+  .service__title {
+    font-family: var(--font-display); font-weight: 600; color: var(--color-text-primary);
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  .service__text { color: var(--color-text-muted); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); max-width: 560px; }
+
+  .service--feature { background: var(--color-bg-ink); }
+  .service--feature .service__num { color: var(--color-accent-yellow); }
+  .service--feature .service__title {
+    color: var(--color-text-on-dark); font-weight: 700;
+    font-size: var(--type-heading-lg-size); line-height: var(--type-heading-lg-line); letter-spacing: var(--type-heading-lg-tracking);
+  }
+  .service--feature .service__text { color: var(--color-text-on-dark-muted); }
+
+  @media (min-width: 768px) {
+    .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .service { padding: var(--spacing-2xl); min-height: 200px; }
+  }
+
+  @media (min-width: 1200px) {
+    .services { padding-top: var(--spacing-4xl); }
+    /* Four tracks whose edges match both Figma rows: row 1 is 808 + 480, row 2 is 3 x 421 (gaps 24).
+       Track edges 0-421 | 445-808 | 832-866 | 890-1312 give 421, 363, 34, 422. */
+    .services__grid {
+      margin-top: 40px;
+      grid-template-columns: minmax(0, 421fr) minmax(0, 363fr) minmax(0, 34fr) minmax(0, 422fr);
+      grid-template-areas: "feature feature stack1 stack1" "feature feature stack2 stack2" "row1 row2 row2 row3";
+      grid-template-rows: 208px 208px 260px;
+    }
+    .services__grid > :nth-child(1) { grid-area: feature; }
+    .services__grid > :nth-child(2) { grid-area: stack1; }
+    .services__grid > :nth-child(3) { grid-area: stack2; }
+    .services__grid > :nth-child(4) { grid-area: row1; }
+    .services__grid > :nth-child(5) { grid-area: row2; }
+    .services__grid > :nth-child(6) { grid-area: row3; }
+    .service { min-height: 0; }
+    .service--feature .service__title {
+      font-size: var(--type-display-md-size); line-height: var(--type-display-md-line); letter-spacing: var(--type-display-md-tracking);
+    }
+    .service--stack .service__text { max-width: 360px; }
+    .service--row .service__text { max-width: 340px; }
+  }
+</style>

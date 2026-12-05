@@ -1,0 +1,26 @@
+{
+  "name": "kestrel-ridge-landscaping-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Kestrel Ridge Landscaping (fictional) - NorthStar Digital Solutions portfolio demo P3",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "worker:dev": "npm run build && wrangler dev --local",
+    "qa:capture": "node scripts/capture-qa.mjs",
+    "qa:api": "node scripts/check-api-stubs.mjs",
+    "qa:contrast": "node scripts/contrast-report.mjs",
+    "qa:home": "node scripts/qa-home.mjs",
+    "qa:season": "node scripts/qa-season.mjs",
+    "qa:gallery": "node scripts/qa-gallery.mjs",
+    "qa:quote": "node scripts/qa-quote.mjs",
+    "qa:worker": "node --test-reporter=spec scripts/qa-worker.mjs",
+    "qa:notify": "node --test-reporter=spec scripts/qa-notify.mjs"
+  },
+  "devDependencies": {
+    "astro": "^7.4.14",
+    "wrangler": "^4.170.0"
+  }
+}

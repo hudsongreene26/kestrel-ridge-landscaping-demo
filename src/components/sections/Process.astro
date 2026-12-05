@@ -1,0 +1,58 @@
+---
+// Process band (desktop 6:130, phone 7:132): green color block with rounded top corners.
+// All small text is WHITE (7.79:1): Figma used A8C9BF (4.37:1); user decision 2026-12-01, Figma updated.
+// Numerals are yellow on green (4.25:1), allowed ONLY because they are large: 88px desktop, 48px phones.
+// Desktop: three columns, numeral above. Phones: numeral left, title and text right.
+import SectionHeading from "../SectionHeading.astro";
+
+const steps = [
+  { title: "Tell us the season and the yard", text: "Pick what you need and add a few photos. It takes about two minutes." },
+  { title: "Get a quote in one business day", text: "We reply with a clear price and a start date. Demo timing, not a promise." },
+  { title: "We show up and handle it", text: "Same crew, every visit, and a call back if the weather changes the plan." },
+];
+---
+<section class="process band band--green" id="process" data-shell="Process" aria-labelledby="process-title">
+  <div class="container process__inner">
+    <SectionHeading eyebrow="How it works" heading="Three steps from call to done." tone="green" id="process-title" />
+    <ol class="process__steps" role="list">
+      {steps.map((s, i) => (
+        <li class="process__step">
+          <span class="process__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div class="process__text">
+            <h3 class="process__title"><span class="visually-hidden">Step {i + 1}: </span>{s.title}</h3>
+            <p class="process__body">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process { padding-block: 56px; }
+  .process__inner { display: flex; flex-direction: column; gap: var(--spacing-2xl); }
+  .process__steps { display: flex; flex-direction: column; gap: var(--spacing-2xl); margin: 0; }
+  .process__step { display: flex; gap: var(--spacing-lg); align-items: flex-start; }
+  .process__num {
+    flex: none; min-width: 2.2ch; font-family: var(--font-display); font-weight: 700; color: var(--color-accent-yellow);
+    font-size: var(--type-display-md-size); line-height: var(--type-display-md-line); letter-spacing: var(--type-display-md-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+  .process__text { display: flex; flex-direction: column; gap: 6px; }
+  .process__title {
+    font-family: var(--font-display); font-weight: 600; color: var(--color-text-on-dark);
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  .process__body { color: var(--color-text-on-dark); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); max-width: 340px; }
+
+  @media (min-width: 900px) {
+    .process__steps { flex-direction: row; gap: var(--spacing-3xl); }
+    .process__step { flex: 1 1 0; flex-direction: column; gap: var(--spacing-md); }
+  }
+  @media (min-width: 1200px) {
+    .process { padding-block: var(--spacing-5xl); }
+    .process__inner { gap: 56px; }
+    .process__num { font-size: var(--type-display-xl-size); line-height: var(--type-display-xl-line); letter-spacing: var(--type-display-xl-tracking); }
+    .process__text { gap: var(--spacing-md); }
+  }
+</style>

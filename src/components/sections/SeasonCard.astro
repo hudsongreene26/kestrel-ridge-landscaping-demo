@@ -1,0 +1,61 @@
+---
+// SeasonCard (desktop 4:32, phone 7:62): the one floating card. White, radius 24, --shadow-float.
+// Title (heading/md), four season chips, "RIGHT NOW IN <SEASON>" eyebrow + text, season CTA.
+// Server-rendered state = the default season (complete without JavaScript): chips are LINKS to #services and the
+// default one is marked aria-current. src/scripts/season-switcher.js (Prompt 03) turns them into aria-pressed buttons
+// and swaps the eyebrow, text and CTA label. All card copy comes from site.config.js.
+// Zero layout shift: the text sits in a one-cell grid over an invisible, aria-hidden "sizer" holding all four season
+// lines, so the cell is always as tall as the longest line at the current width. The eyebrow is one line in every
+// season, and the CTA is the last item, so its label length moves nothing.
+import SeasonChip from "../SeasonChip.astro";
+import Button from "../Button.astro";
+import { siteConfig } from "../../../site.config.js";
+
+interface Props { class?: string }
+const { class: className } = Astro.props;
+const key = siteConfig.defaultSeason;
+const season = siteConfig.seasons[key];
+const copy = Object.fromEntries(
+  siteConfig.seasonOrder.map((s) => {
+    const { label, rightNow, cta } = siteConfig.seasons[s];
+    return [s, { label, rightNow, cta }];
+  }),
+);
+---
+<div class:list={["season-card", className]} data-shell="SeasonCard" data-season={key} data-season-card data-seasons={JSON.stringify(copy)}>
+  <h2 class="season-card__title t-heading-md" id="season-card-title">What does your yard need right now?</h2>
+  <nav class="season-card__chips" aria-labelledby="season-card-title" data-season-chips>
+    {siteConfig.seasonOrder.map((s) => (
+      <SeasonChip season={s} mode="link" href="#services" selected={s === key} />
+    ))}
+  </nav>
+  <div class="season-card__now" aria-live="polite" aria-atomic="true">
+    <p class="t-eyebrow">Right now in <span data-season-label>{season.label}</span></p>
+    <div class="season-card__textbox">
+      <p class="season-card__text" data-season-text>{season.rightNow}</p>
+      {siteConfig.seasonOrder.map((s) => (
+        <p class="season-card__text season-card__sizer" aria-hidden="true">{siteConfig.seasons[s].rightNow}</p>
+      ))}
+    </div>
+  </div>
+  <div class="season-card__cta"><Button href="#quote" data-season-cta>{season.cta}</Button></div>
+</div>
+
+<style>
+  .season-card {
+    display: flex; flex-direction: column; gap: var(--spacing-lg);
+    padding: var(--spacing-xl) 20px; background: var(--color-bg-page);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-float);
+  }
+  .season-card__chips { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .season-card__now { display: flex; flex-direction: column; gap: 6px; }
+  .season-card__textbox { display: grid; }
+  .season-card__textbox > * { grid-area: 1 / 1; }
+  .season-card__sizer { visibility: hidden; }
+  .season-card__text { color: var(--color-text-muted); font-size: var(--type-body-md-size); line-height: var(--type-body-md-line); }
+  .season-card__cta { display: grid; }
+  @media (min-width: 768px) {
+    .season-card { gap: 20px; padding: var(--spacing-2xl); }
+    .season-card__cta { display: flex; }
+  }
+</style>

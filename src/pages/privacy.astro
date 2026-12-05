@@ -1,0 +1,43 @@
+---
+// Privacy (demo wording). noindex like every page (BaseLayout). Plain headings and paragraphs, no legal claims.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import { site } from "../data/site.js";
+---
+<BaseLayout title={`Privacy (demo) | ${site.name}`} description={`Demo privacy wording for ${site.name}, a fictional business.`}>
+  <article class="container privacy section">
+    <SectionHeading level={1} eyebrow="Demo text" heading="Privacy" note="This is demo wording for a fictional business. A real owner must review and change it before using it." />
+
+    <h2 class="t-heading-lg">What the quote form would collect</h2>
+    <ul class="privacy__list">
+      <li>Your name and email address</li>
+      <li>Your phone number, if you give one</li>
+      <li>How you prefer to be contacted: email, phone call or text message</li>
+      <li>The season and the services you pick</li>
+      <li>Your town or area</li>
+      <li>Notes about your yard and its size or driveway length, if you add them</li>
+      <li>Photos, if you choose to add them</li>
+    </ul>
+
+    <h2 class="t-heading-lg">Why</h2>
+    <p>Only to answer your quote request: to understand the job, price it and contact you about it.</p>
+
+    <h2 class="t-heading-lg">How long it is kept</h2>
+    <p>On this demo site, nothing is sent by email. A request is stored only so the form can be tested, and it is deleted automatically after 7 days. A live site would keep client leads for 12 months, then delete them.</p>
+    <p>Photos are stored privately, never on a public page, and they are deleted with the request. Each photo gets a new name; the name of the file on your device is not kept.</p>
+    <p>To keep out spam and limit repeat submissions, we keep a one-way scrambled version of your network address (not the address itself) for up to 24 hours with the request limit counter. Then it is deleted.</p>
+
+    <h2 class="t-heading-lg">Questions</h2>
+    <p>Call <a href={site.phone.href}>{site.phone.display}</a>. This number and business are fictional.</p>
+
+    <p><a href="/">Back to the home page</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .privacy { display: flex; flex-direction: column; gap: var(--spacing-lg); max-width: calc(760px + 2 * var(--page-gutter)); }
+  .privacy h2 { margin-top: var(--spacing-xl); }
+  .privacy p, .privacy__list { color: var(--color-text-muted); }
+  .privacy__list { list-style: disc; padding-left: 1.25em; display: flex; flex-direction: column; gap: var(--spacing-xs, 4px); }
+  .privacy a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+</style>

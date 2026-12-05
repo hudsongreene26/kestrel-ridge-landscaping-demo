@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local `wrangler dev` (git-ignored) and fill in your own local values. Never commit real values.
+# Deployed: `npx wrangler secret put IP_HASH_SALT` (a long random string). npm run qa:worker makes its own throwaway salt.
+IP_HASH_SALT=
+# Prompt 07: key for the private photo links in the owner email (any long random string locally).
+# Deployed: `npx wrangler secret put PHOTO_LINK_SECRET`. Missing: links are not made and /api/photo/* answers 404.
+PHOTO_LINK_SECRET=
+# Prompt 08 (Turnstile). Not read yet.
+TURNSTILE_SECRET_KEY=

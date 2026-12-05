@@ -1,0 +1,55 @@
+---
+// Reviews (samples) (desktop 6:210, phone 8:101): mist band with rounded top corners. Three LABELED SAMPLE cards,
+// never presented as real: yellow "SAMPLE" tag, quote (heading/md), attribution "Sample review · <service>".
+// No names, stars or faces. Copy verbatim from 6:210.
+import SectionHeading from "../SectionHeading.astro";
+
+const reviews = [
+  { quote: "The driveway was clear before I left for work. I did not have to ask.", service: "Seasonal snow contract" },
+  { quote: "They fixed the beds along the walk and the whole front looked finished.", service: "Garden beds" },
+  { quote: "One call, a quote the next morning, and a crew that showed up on time.", service: "Spring cleanup" },
+];
+---
+<section class="reviews band band--mist section" id="reviews" data-shell="Reviews" aria-labelledby="reviews-title">
+  <div class="container">
+    <SectionHeading
+      eyebrow="Reviews (samples)"
+      heading="What customers say, once there are customers."
+      note="These three cards are labeled samples. A live site shows reviews your real customers approved."
+      id="reviews-title"
+    />
+    <ul class="reviews__list" role="list">
+      {reviews.map((r) => (
+        <li class="review">
+          <figure class="review__figure">
+            <p class="review__tag">Sample</p>
+            <blockquote class="review__quote"><p>"{r.quote}"</p></blockquote>
+            <figcaption class="review__by">Sample review · {r.service}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .reviews__list { display: grid; gap: 20px; margin-top: var(--spacing-xl); }
+  .review { border-radius: var(--radius-md); background: var(--color-bg-page); padding: var(--spacing-xl); }
+  .review__figure { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-lg); height: 100%; }
+  .review__tag {
+    padding: 5px 12px; border-radius: var(--radius-pill); background: var(--color-accent-yellow); color: var(--color-text-primary);
+    font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); font-weight: 600; text-transform: uppercase;
+  }
+  .review__quote { margin: 0; }
+  .review__quote p {
+    font-family: var(--font-display); font-weight: 600; color: var(--color-text-primary);
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  .review__by { margin-top: auto; color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  @media (min-width: 900px) {
+    .reviews__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xl); margin-top: 40px; }
+    .review { padding: var(--spacing-2xl); }
+    .review__figure { gap: 0; justify-content: space-between; }
+    .review__quote { margin-block: var(--spacing-md) var(--spacing-sm); }
+  }
+</style>

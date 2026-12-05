@@ -1,0 +1,49 @@
+---
+// Checkbox (consent in quote step 3). Not a Figma component and not drawn in the step 3 frame (9:171), so the look is
+// assumed from the Field tokens: 24px box, 1.5px field border, radius 6, green fill when checked, 48px tap row.
+interface Props {
+  id: string;
+  label?: string;
+  name?: string;
+  value?: string;
+  checked?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  error?: string;
+  state?: "focus" | "hover";
+  [key: string]: any;
+}
+const { id, label = "", name = id, value = "yes", checked = false, required = false, disabled = false, error, state, ...rest } = Astro.props;
+---
+<div class:list={["check", error && "has-error", state && `is-${state}`, disabled && "is-disabled"]}>
+  <label class="check__row" for={id}>
+    <input
+      class="check__input" type="checkbox" id={id} name={name} value={value}
+      checked={checked} required={required} disabled={disabled}
+      aria-invalid={error ? "true" : undefined} aria-describedby={error ? `${id}-error` : undefined}
+      {...rest}
+    />
+    <span class="check__box" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="check__label"><slot>{label}</slot></span>
+  </label>
+  {error && <p class="field__error" id={`${id}-error`}>{error}</p>}
+</div>
+
+<style>
+  .check { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+  .check__row { display: flex; align-items: flex-start; gap: var(--spacing-md); min-height: 48px; padding-block: 12px; cursor: pointer; position: relative; }
+  .check__input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; top: 12px; left: 0; }
+  .check__box {
+    flex: none; width: 24px; height: 24px; display: grid; place-items: center;
+    border: 1.5px solid var(--color-border-field); border-radius: 6px; background: var(--color-bg-page);
+    color: transparent; transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .check__label { font-size: var(--type-body-md-size); line-height: 24px; color: var(--color-text-primary); }
+  .check__row:hover .check__box, .check.is-hover .check__box { border-color: var(--color-text-primary); }
+  .check__input:checked + .check__box { background: var(--color-bg-green); border-color: var(--color-bg-green); color: var(--color-text-on-dark); }
+  .check__input:focus-visible + .check__box, .check.is-focus .check__box { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  .check.has-error .check__box { border: 3px solid var(--color-status-error); }
+  .check.is-disabled .check__row { cursor: not-allowed; opacity: 0.6; }
+</style>

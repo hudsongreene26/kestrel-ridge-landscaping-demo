@@ -1,0 +1,80 @@
+---
+// Photo upload (quote step 2, Figma 9:161): dashed 2px field-border box, radius 24, centered title (heading/md),
+// hint (body/sm muted) and an Outline "Choose photos" button. Logic (Prompt 05): src/scripts/quote.js.
+// The file input is real and labeled; the visible button is its <label>. Limits come from site.config.js
+// (brief: JPG, PNG, WebP, 8 MB, up to 5). Figma's hint says "JPG or PNG ... 5 MB"; the brief wins (see README).
+import q from "../config/quote.config.json";
+
+interface Props {
+  id?: string;
+  /** Sample file rows for the scaffold-check page. */
+  files?: { name: string; size: string }[];
+  error?: string;
+  state?: "hover" | "focus";
+}
+const { id = "photos", files = [], error, state } = Astro.props;
+const mb = Math.round(q.maxPhotoBytes / (1024 * 1024));
+const hint = `JPG, PNG or WebP, up to ${q.maxPhotos} photos, ${mb} MB each. Demo uploads are deleted automatically.`;
+---
+<div class:list={["upload", error && "has-error", state && `is-${state}`]}>
+  <div class="upload__drop" data-upload-drop>
+    <p class="upload__title t-heading-md" id={`${id}-title`}>Add photos (optional)</p>
+    <p class="upload__hint" id={`${id}-hint`}>{hint}</p>
+    <input
+      class="upload__input" type="file" id={id} name={id} multiple
+      accept={q.photoTypes.join(",")}
+      aria-describedby={`${id}-hint ${id}-error`}
+    />
+    <label class="upload__button" for={id}>Choose photos</label>
+  </div>
+  <p class="field__error" id={`${id}-error`} hidden={!error}>{error}</p>
+  <ul class="upload__list" role="list" aria-label="Chosen photos" hidden={files.length === 0}>
+      {files.map((f) => (
+        <li class="upload__item">
+          <span class="upload__name">{f.name}</span>
+          <span class="upload__size">{f.size}</span>
+          <span class="upload__status">Added</span>
+          <button type="button" class="upload__remove" aria-label={`Remove ${f.name}`}>Remove</button>
+        </li>
+      ))}
+  </ul>
+</div>
+
+<style is:global>
+  /* Global (namespaced .upload*): quote.js builds the file rows at runtime. */
+  .upload { display: flex; flex-direction: column; gap: var(--spacing-md); width: 100%; }
+  .upload__drop {
+    display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); text-align: center;
+    padding: var(--spacing-xl) 20px; border: 2px dashed var(--color-border-field); border-radius: var(--radius-md);
+    background: var(--color-bg-page); position: relative;
+  }
+  .upload.has-error .upload__drop { border-color: var(--color-status-error); }
+  .upload__title { color: var(--color-text-primary); }
+  .upload__hint { font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); color: var(--color-text-muted); max-width: 32ch; }
+  .upload__input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  /* Same look as Button outline/default (3:10). */
+  .upload__button {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 16px 26px; margin-top: var(--spacing-sm);
+    border: 2px solid var(--color-bg-green); border-radius: var(--radius-pill); background: transparent;
+    font-size: var(--type-label-button-size); line-height: var(--type-label-button-line); font-weight: 600;
+    color: var(--color-text-primary); cursor: pointer;
+  }
+  .upload__button:hover, .upload.is-hover .upload__button { background: var(--color-bg-mist); }
+  .upload__input:focus-visible + .upload__button, .upload.is-focus .upload__button { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+  .upload__list { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+  .upload__item {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--spacing-md);
+    padding: 6px 6px 6px 16px; background: var(--color-bg-mist); border-radius: var(--radius-sm);
+    font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line);
+  }
+  .upload__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
+  .upload__size { color: var(--color-text-muted); }
+  .upload__status { color: var(--color-status-success); font-weight: 600; }
+  .upload__list[hidden], .field__error[hidden] { display: none; }
+  .upload__remove {
+    min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent;
+    color: var(--color-bg-green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .upload__remove:hover { background: var(--color-bg-page); }
+</style>

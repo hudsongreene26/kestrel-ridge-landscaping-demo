@@ -1,0 +1,284 @@
+---
+// Developer page (noindex, like every page): tokens, type scale and every component in every state, next to the
+// Figma node it matches. Forced states (hover/focus) use the components' `state` prop so they show without a pointer.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import Chip from "../components/Chip.astro";
+import SeasonChip from "../components/SeasonChip.astro";
+import Field from "../components/Field.astro";
+import Textarea from "../components/Textarea.astro";
+import Checkbox from "../components/Checkbox.astro";
+import Alert from "../components/Alert.astro";
+import PhotoUpload from "../components/PhotoUpload.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import DemoBanner from "../components/DemoBanner.astro";
+import Photo from "../components/Photo.astro";
+import ProgressBar from "../components/ProgressBar.astro";
+import Skeleton from "../components/Skeleton.astro";
+import { siteConfig } from "../../site.config.js";
+import quoteConfig from "../config/quote.config.json";
+import { evaluatePairs } from "../lib/contrast.js";
+
+const colorTokens = [
+  ["--color-bg-page", "#ffffff", "Page"], ["--color-bg-mist", "#eaf0ee", "Neutral cards, alternate bands"],
+  ["--color-bg-ink", "#16221f", "Dark band, selected chip"], ["--color-bg-green", "#1f5c4d", "Primary: buttons, process band"],
+  ["--color-accent-yellow", "#f2b544", "Accent fill with ink text"], ["--color-text-primary", "#16221f", "Text"],
+  ["--color-text-muted", "#53625d", "Muted text"], ["--color-text-on-dark", "#ffffff", "Text on ink/green"],
+  ["--color-text-on-dark-muted", "#a8c9bf", "Muted text on ink"], ["--color-text-gold", "#8a5a00", "Eyebrows on light"],
+  ["--color-border-field", "#6f817b", "Field and chip borders"], ["--color-border-subtle", "#d5e0db", "Dividers"],
+  ["--color-status-error", "#b3261e", "Error"], ["--color-status-success", "#1f7a4a", "Success"],
+  ["--color-season-spring", "#6fa84a", "Spring dot"], ["--color-season-summer", "#f2b544", "Summer dot"],
+  ["--color-season-fall", "#c8742a", "Fall dot"], ["--color-season-winter", "#5b8fb9", "Winter dot"],
+];
+const typeStyles = [
+  ["display/xl", "t-display-xl", "Outfit Bold 88/92, -2%"], ["display/lg", "t-display-lg", "Outfit Bold 64/68, -2%"],
+  ["display/md", "t-display-md", "Outfit Bold 48/52, -1.5%"], ["heading/lg", "t-heading-lg", "Outfit SemiBold 32/38, -1%"],
+  ["heading/md", "t-heading-md", "Outfit SemiBold 24/30, -0.5%"], ["body/lg", "t-body-lg", "Work Sans Regular 18/28"],
+  ["body/md", "t-body-md", "Work Sans Regular 16/26"], ["body/sm", "t-body-sm", "Work Sans Regular 14/22"],
+  ["label/button", "t-label-button", "Work Sans SemiBold 16/20"], ["label/chip", "t-label-chip", "Work Sans SemiBold 14/20"],
+  ["label/eyebrow", "t-eyebrow", "Work Sans SemiBold 14/18, 8%, uppercase"], ["label/field", "t-label-field", "Work Sans Medium 14/20"],
+];
+const spacing = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"];
+const radii = ["sm", "md", "lg", "pill"];
+const variants = /** @type {const} */ (["primary", "yellow", "outline"]);
+const seasons = siteConfig.seasonOrder;
+const def = siteConfig.defaultSeason;
+const pairs = evaluatePairs();
+---
+<BaseLayout title="Scaffold check (developer page)">
+  <div class="sc container">
+    <header class="sc__intro">
+      <SectionHeading level={1} eyebrow="Developer page, noindex" heading="Scaffold check" note="Tokens from the Figma variables, the type scale and every component in every state. Figma node IDs are in brackets." />
+    </header>
+
+    <section class="sc__block" aria-labelledby="sc-colors">
+      <h2 class="t-heading-lg" id="sc-colors">Color tokens <span class="sc__node">(collection 2:4)</span></h2>
+      <ul class="sc__swatches" role="list">
+        {colorTokens.map(([name, hex, role]) => (
+          <li class="sc__swatch">
+            <span class="sc__chip" style={`background: var(${name})`}></span>
+            <code>{name}</code><span class="sc__hex">{hex}</span><span class="sc__role">{role}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-contrast">
+      <h2 class="t-heading-lg" id="sc-contrast">Contrast, pairs used in Figma</h2>
+      <div class="sc__table-wrap">
+        <table class="sc__table">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Pair</th><th scope="col">Used for</th><th scope="col">Ratio</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            {pairs.map((p) => (
+              <tr class:list={[p.bodyFlag && "is-flag"]}>
+                <td><span class="sc__sample" style={`color:${p.fgHex};background:${p.bgHex}`}>Aa</span></td>
+                <td><code>{p.fg}</code> on <code>{p.bg}</code></td>
+                <td>{p.use}</td>
+                <td>{p.ratio.toFixed(2)}:1</td>
+                <td>{p.verdict}{p.bodyFlag ? " (under 4.5)" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-type">
+      <h2 class="t-heading-lg" id="sc-type">Type scale <span class="sc__node">(12 text styles)</span></h2>
+      <ul class="sc__type" role="list">
+        {typeStyles.map(([name, cls, spec]) => (
+          <li><span class="sc__meta"><code>{name}</code> {spec}</span><span class={cls}>Your yard, handled every season.</span></li>
+        ))}
+      </ul>
+      <p class="sc__note">Body text is 18/28 on phones and 16/26 from 768px (brief). Display styles step down on phones.</p>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-space">
+      <h2 class="t-heading-lg" id="sc-space">Spacing and radius <span class="sc__node">(2:23, 2:34)</span></h2>
+      <ul class="sc__spacing" role="list">
+        {spacing.map((s) => <li><span class="sc__bar" style={`width: var(--spacing-${s})`}></span><code>--spacing-{s}</code></li>)}
+      </ul>
+      <ul class="sc__radii" role="list">
+        {radii.map((r) => <li><span class="sc__radius" style={`border-radius: var(--radius-${r})`}></span><code>--radius-{r}</code></li>)}
+      </ul>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-buttons">
+      <h2 class="t-heading-lg" id="sc-buttons">Button <span class="sc__node">(3:14)</span></h2>
+      {variants.map((v) => (
+        <div class="sc__group">
+          <h3 class="t-label-field sc__label">{v}</h3>
+          <div class="sc__row">
+            <Button variant={v}>Get a free quote</Button>
+            <Button variant={v} state="hover">Hover</Button>
+            <Button variant={v} state="focus">Focus</Button>
+            <Button variant={v} disabled>Disabled</Button>
+          </div>
+          <div class="sc__row">
+            <Button variant={v} size="small">Get a free quote</Button>
+            <Button variant={v} size="small" state="hover">Hover</Button>
+            <Button variant={v} size="small" state="focus">Focus</Button>
+            <Button variant={v} size="small" disabled>Disabled</Button>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-chips">
+      <h2 class="t-heading-lg" id="sc-chips">Chip and SeasonChip <span class="sc__node">(3:21)</span></h2>
+      <div class="sc__group">
+        <h3 class="t-label-field sc__label">Chip states (toggle, aria-pressed)</h3>
+        <div class="sc__row">
+          <Chip label="Default" />
+          <Chip label="Selected" selected />
+          <Chip label="Hover" state="hover" />
+          <Chip label="Focus" state="focus" />
+          <Chip label="Disabled" disabled />
+        </div>
+      </div>
+      <div class="sc__group">
+        <h3 class="t-label-field sc__label">Season chips, {siteConfig.seasons[def].label} selected (hero 4:34)</h3>
+        <div class="sc__row" role="group" aria-label="Season">
+          {seasons.map((s) => <SeasonChip season={s} selected={s === def} />)}
+        </div>
+      </div>
+      <div class="sc__group">
+        <h3 class="t-label-field sc__label">Season chips, each selected</h3>
+        {seasons.map((sel) => (
+          <div class="sc__row">{seasons.map((s) => <SeasonChip season={s} selected={s === sel} tabindex="-1" />)}</div>
+        ))}
+      </div>
+      <fieldset class="sc__group sc__fieldset">
+        <legend class="t-label-field sc__label">Season, radio semantics (quote step 1, 6:277)</legend>
+        <div class="sc__row">{seasons.map((s) => <SeasonChip season={s} mode="radio" name="sc-season" selected={s === def} />)}</div>
+      </fieldset>
+      <fieldset class="sc__group sc__fieldset">
+        <legend class="t-label-field sc__label">What can we help with? Checkbox semantics (6:292)</legend>
+        <div class="sc__row">
+          {quoteConfig.seasons.find((q) => q.key === def).services.map((c, i) => <Chip label={c.label} mode="checkbox" name="sc-service" selected={i === 1} />)}
+        </div>
+      </fieldset>
+      <div class="sc__group">
+        <h3 class="t-label-field sc__label">No-JS fallback: season chips as links</h3>
+        <nav class="sc__row" aria-label="Seasons (fallback example)">
+          {seasons.map((s) => <SeasonChip season={s} mode="link" href={`#services`} selected={s === def} />)}
+        </nav>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-fields">
+      <h2 class="t-heading-lg" id="sc-fields">Field, Textarea, Checkbox <span class="sc__node">(3:35)</span></h2>
+      <div class="sc__grid">
+        <Field id="sc-name" label="Your name" placeholder="Jordan Lee" autocomplete="off" />
+        <Field id="sc-name-focus" label="Your name" value="Jordan Lee" state="focus" autocomplete="off" />
+        <Field id="sc-email" label="Email" type="email" value="name@" error="Enter an email like name@example.com." autocomplete="off" />
+        <Field id="sc-phone" label="Phone" type="tel" value="507 555" error="Enter a 10-digit phone number." autocomplete="off" />
+        <Field id="sc-drive" label="Driveway length (optional)" placeholder="About 60 feet" hint="A rough guess is fine." autocomplete="off" />
+        <Field id="sc-disabled" label="Disabled" value="Not editable" disabled />
+        <Textarea id="sc-notes" label="Anything we should know?" placeholder="Long driveway, two steps" />
+        <Textarea id="sc-notes-err" label="Anything we should know?" value="" error="Please keep this under 1,000 characters." />
+      </div>
+      <div class="sc__row sc__row--checks">
+        <Checkbox id="sc-c1" label="You can contact me about this request." />
+        <Checkbox id="sc-c2" label="Checked" checked />
+        <Checkbox id="sc-c3" label="Focus" state="focus" />
+        <Checkbox id="sc-c4" label="Please agree so we can reply." error="Please check this box to send your request." />
+        <Checkbox id="sc-c5" label="Disabled" disabled />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-alerts">
+      <h2 class="t-heading-lg" id="sc-alerts">Alert <span class="sc__node">(9:181, 9:203)</span></h2>
+      <div class="sc__stack">
+        <Alert tone="error" live={false}>Please fix 2 things below to send your request.</Alert>
+        <Alert tone="error" live={false} title="Too many requests">Please wait a minute and try again. In a hurry? Call (507) 555-0178.</Alert>
+        <Alert tone="success" live={false}>Thanks. In a live site, the owner gets this by email right now and you get a confirmation.</Alert>
+        <Alert tone="info" live={false}>Info (assumed style, no Figma frame): demo uploads are deleted automatically.</Alert>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-upload">
+      <h2 class="t-heading-lg" id="sc-upload">PhotoUpload <span class="sc__node">(9:161)</span></h2>
+      <div class="sc__grid">
+        <PhotoUpload id="sc-up-1" />
+        <PhotoUpload id="sc-up-2" files={[{ name: "driveway-front.jpg", size: "2.1 MB" }, { name: "steps.webp", size: "840 KB" }]} />
+        <PhotoUpload id="sc-up-3" state="focus" error="That file is over 8 MB. Choose a smaller photo." />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-misc">
+      <h2 class="t-heading-lg" id="sc-misc">SectionHeading, DemoBanner, ProgressBar</h2>
+      <SectionHeading eyebrow="Projects (samples)" heading="A look at the work, by season." level={3} />
+      <div class="sc__band sc__band--ink"><SectionHeading eyebrow="Quote" heading="On the ink band." note="Yellow eyebrow on ink, 8.94:1." tone="ink" level={3} /></div>
+      <div class="sc__band sc__band--green"><SectionHeading eyebrow="How it works" heading="On the green band." note="White eyebrow and text on green, 7.79:1 (user decision; Figma had A8C9BF at 4.37:1)." tone="green" level={3} /></div>
+      <div class="sc__row"><DemoBanner /><DemoBanner long /></div>
+      <div class="sc__stack sc__narrow">
+        <ProgressBar step={1} /><ProgressBar step={2} /><ProgressBar step={3} />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-media">
+      <h2 class="t-heading-lg" id="sc-media">Photo and Skeleton <span class="sc__node">(4:29, 9:244)</span></h2>
+      <p class="sc__note">Responsive AVIF/WebP with a JPEG fallback (astro:assets), sample badge on.</p>
+      <div class="sc__grid">
+        <Photo image="heroWinter" ratio="1312 / 580" radius="lg" badge />
+        <Photo image="patio" ratio="421 / 500" badge badgePosition="start" />
+      </div>
+      <div class="sc__row sc__skeletons" aria-label="Loading state example" role="img">
+        <Skeleton height="220px" width="173px" /><Skeleton height="160px" width="173px" />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="sc-chrome">
+      <h2 class="t-heading-lg" id="sc-chrome">Header, Footer, StickyCallBar</h2>
+      <p class="sc__note">Rendered by the layout on this page: the header above, the footer below, and the call bar fixed at the bottom on phones (under 768px).</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .sc { padding-block: var(--spacing-3xl) var(--spacing-5xl); display: flex; flex-direction: column; gap: var(--spacing-4xl); }
+  .sc__block { display: flex; flex-direction: column; gap: var(--spacing-xl); min-width: 0; }
+  .sc__node { font-family: var(--font-body); font-size: var(--type-body-sm-size); font-weight: 400; color: var(--color-text-muted); letter-spacing: 0; }
+  .sc__note { color: var(--color-text-muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  .sc__group { display: flex; flex-direction: column; gap: var(--spacing-md); }
+  .sc__label { color: var(--color-text-muted); }
+  .sc__label::first-letter { text-transform: uppercase; }
+  .sc__fieldset { border: 0; padding: 0; min-width: 0; }
+  .sc__fieldset legend { margin-bottom: var(--spacing-md); text-transform: none; }
+  .sc__row { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); align-items: center; }
+  .sc__row--checks { gap: 0 var(--spacing-xl); align-items: flex-start; }
+  .sc__stack { display: flex; flex-direction: column; gap: var(--spacing-lg); max-width: 600px; }
+  .sc__narrow { max-width: 520px; }
+  .sc__grid { display: grid; gap: var(--spacing-xl); grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .sc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .sc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .sc__swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--spacing-lg); }
+  .sc__swatch { display: flex; flex-direction: column; gap: 2px; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); }
+  .sc__chip { height: 64px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle); margin-bottom: var(--spacing-sm); }
+  .sc__swatch code { font-size: 13px; overflow-wrap: anywhere; }
+  .sc__hex { font-weight: 600; }
+  .sc__role { color: var(--color-text-muted); }
+
+  .sc__table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle); }
+  .sc__table { width: 100%; border-collapse: collapse; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); min-width: 640px; }
+  .sc__table th, .sc__table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--color-border-subtle); vertical-align: middle; }
+  .sc__table th { background: var(--color-bg-mist); }
+  .sc__table tr.is-flag td { background: #fff4e0; }
+  .sc__sample { display: inline-grid; place-items: center; width: 44px; height: 32px; border-radius: 6px; font-weight: 600; border: 1px solid var(--color-border-subtle); }
+
+  .sc__type { display: flex; flex-direction: column; gap: var(--spacing-xl); }
+  .sc__type li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .sc__meta { font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line); color: var(--color-text-muted); }
+
+  .sc__spacing, .sc__radii { display: flex; flex-wrap: wrap; gap: var(--spacing-lg); align-items: flex-end; font-size: 13px; }
+  .sc__spacing li, .sc__radii li { display: flex; flex-direction: column; gap: 4px; }
+  .sc__bar { display: block; height: 16px; background: var(--color-bg-green); border-radius: 2px; }
+  .sc__radius { display: block; width: 96px; height: 64px; background: var(--color-bg-mist); border: 2px solid var(--color-border-field); }
+
+  .sc__band { padding: var(--spacing-2xl); border-radius: var(--radius-md); }
+  .sc__band--ink { background: var(--color-bg-ink); }
+  .sc__band--green { background: var(--color-bg-green); }
+  .sc__skeletons { align-items: flex-start; }
+</style>

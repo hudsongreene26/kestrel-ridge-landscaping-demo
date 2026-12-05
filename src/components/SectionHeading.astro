@@ -1,0 +1,33 @@
+---
+// Section heading: eyebrow (label/eyebrow, gold 8A5A00, uppercase, 8% tracking) above a display/md heading, with an
+// optional note (body/md muted). Matches Services 6:86, Projects 6:149, FAQ 6:232, Hours 6:312.
+// On ink the eyebrow and note are on-dark-muted A8C9BF (9.18:1), as in the Quote frame 6:260. On green, eyebrow and note are white (7.79:1): Figma 6:130 used A8C9BF
+// (4.37:1, under 4.5), changed to white by user decision 2026-12-01. Yellow on green (4.25:1) is large text only.
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  level?: 1 | 2 | 3;
+  size?: "display-xl" | "display-lg" | "display-md" | "heading-lg";
+  tone?: "light" | "ink" | "green";
+  id?: string;
+  class?: string;
+}
+const { eyebrow, heading, note, level = 2, size = "display-md", tone = "light", id, class: className } = Astro.props;
+const H = `h${level}`;
+---
+<div class:list={["section-heading", `section-heading--${tone}`, className]}>
+  {eyebrow && <p class="t-eyebrow section-heading__eyebrow">{eyebrow}</p>}
+  <H class={`t-${size} section-heading__title`} id={id}>{heading}</H>
+  {note && <p class="section-heading__note">{note}</p>}
+</div>
+
+<style>
+  .section-heading { display: flex; flex-direction: column; gap: var(--spacing-md); max-width: 900px; }
+  .section-heading__note { color: var(--color-text-muted); max-width: 60ch; }
+  .section-heading--ink .section-heading__eyebrow { color: var(--color-text-on-dark-muted); }
+  .section-heading--green .section-heading__eyebrow { color: var(--color-text-on-dark); }
+  .section-heading--ink .section-heading__title, .section-heading--green .section-heading__title { color: var(--color-text-on-dark); }
+  .section-heading--ink .section-heading__note { color: var(--color-text-on-dark-muted); }
+  .section-heading--green .section-heading__note { color: var(--color-text-on-dark); }
+</style>

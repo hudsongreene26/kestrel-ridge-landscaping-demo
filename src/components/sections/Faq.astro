@@ -1,0 +1,50 @@
+---
+// FAQ (desktop 6:231, phone 8:115). Native <details>/<summary> from src/data/faq.json; the first item is open.
+// Instant toggle, no animation. The +/− marker is CSS only (green, 7.79:1). Items: 2px subtle bottom divider.
+// Desktop: heading column (420) left, list right, 80px gap. Phones: one column.
+import SectionHeading from "../SectionHeading.astro";
+import faq from "../../data/faq.json";
+---
+<section class="faq section" id="faq" data-shell="Faq" aria-labelledby="faq-title">
+  <div class="container faq__inner">
+    <div class="faq__head">
+      <SectionHeading eyebrow="Questions" heading="Quick answers." note={faq.intro} id="faq-title" />
+    </div>
+    <div class="faq__list">
+      {faq.items.map((item, i) => (
+        <details class="faq__item" open={i === 0}>
+          <summary class="faq__q">{item.q}</summary>
+          <p class="faq__a">{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__inner { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  .faq__item { border-bottom: 2px solid var(--color-border-subtle); }
+  .faq__q {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-xl);
+    min-height: 48px; padding-block: 20px; cursor: pointer; list-style: none;
+    font-family: var(--font-display); font-weight: 600; color: var(--color-text-primary);
+    font-size: var(--type-heading-md-size); line-height: var(--type-heading-md-line); letter-spacing: var(--type-heading-md-tracking);
+  }
+  .faq__q::-webkit-details-marker { display: none; }
+  .faq__q::after {
+    content: "+"; flex: none; width: 14px; text-align: center; color: var(--color-bg-green);
+    font-family: var(--font-display); font-weight: 600;
+  }
+  .faq__item[open] > .faq__q::after { content: "\2212"; }
+  .faq__q:hover { color: var(--color-bg-green); }
+  .faq__q:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .faq__a { padding-bottom: 22px; max-width: 680px; color: var(--color-text-muted); margin-top: -8px; }
+  @media (min-width: 1200px) {
+    .faq__inner { flex-direction: row; gap: 80px; align-items: flex-start; }
+    .faq__head { flex: 0 0 420px; }
+    .faq__head :global(.section-heading__note) { max-width: 380px; }
+    .faq__list { flex: 1 1 auto; min-width: 0; }
+    .faq__q { padding-block: var(--spacing-xl); }
+    .faq__a { font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-line); padding-bottom: var(--spacing-xl); margin-top: -12px; }
+  }
+</style>

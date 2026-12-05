@@ -1,0 +1,22 @@
+---
+// Quote progress bar (6:269 / 9:147): three 8px segments, radius 4, gap 8 (6 on phones). Done and current segments
+// are green; later ones mist. Green on mist is 6.75:1. Screen readers get "Step N of 3" text, not the bars.
+interface Props { step: 1 | 2 | 3; total?: number; label?: boolean }
+const { step, total = 3, label = true } = Astro.props;
+---
+<div class="progress">
+  <div class="progress__bars" aria-hidden="true">
+    {Array.from({ length: total }, (_, i) => <span class:list={["progress__seg", i < step && "is-done"]}></span>)}
+  </div>
+  {label && <p class="t-eyebrow progress__label">Step {step} of {total}</p>}
+</div>
+
+<style>
+  .progress { display: flex; flex-direction: column; gap: var(--spacing-xl); width: 100%; }
+  .progress__bars { display: flex; gap: 6px; }
+  .progress__seg { flex: 1 1 0; height: 8px; border-radius: 4px; background: var(--color-bg-mist); }
+  .progress__seg.is-done { background: var(--color-bg-green); }
+  /* Step label is label/eyebrow in muted, not gold (6:273). */
+  .progress__label { color: var(--color-text-muted); }
+  @media (min-width: 768px) { .progress__bars { gap: var(--spacing-sm); } }
+</style>

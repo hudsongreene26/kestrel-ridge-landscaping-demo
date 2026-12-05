@@ -1,0 +1,30 @@
+---
+// Demo banner (quote card 6:267 / 9:145): yellow pill with ink text (8.94:1), 14/20 SemiBold.
+// Default text "Demo: nothing is sent." (phone frames). `long` adds the desktop sentence (6:267).
+// `responsive` shows the short text on phones and the long text from 768px, as the two frames do.
+import { site } from "../data/site.js";
+interface Props { long?: boolean; responsive?: boolean; text?: string }
+const { long = false, responsive = false, text } = Astro.props;
+const longCopy = "Demo: nothing is sent. You will see what the owner would receive.";
+const copy = text ?? (long ? longCopy : site.demoBanner);
+---
+{responsive ? (
+  <p class="demo-banner"><span class="demo-banner__short">{site.demoBanner}</span><span class="demo-banner__long">{longCopy}</span></p>
+) : (
+  <p class="demo-banner">{copy}</p>
+)}
+
+<style>
+  .demo-banner {
+    display: inline-block; align-self: flex-start; max-width: 100%;
+    padding: 6px 12px; border-radius: var(--radius-pill);
+    background: var(--color-accent-yellow); color: var(--color-text-primary);
+    font-size: var(--type-label-chip-size); line-height: var(--type-label-chip-line); font-weight: 600;
+  }
+  .demo-banner__long { display: none; }
+  @media (min-width: 768px) {
+    .demo-banner { padding: 8px 14px; }
+    .demo-banner__short { display: none; }
+    .demo-banner__long { display: inline; }
+  }
+</style>

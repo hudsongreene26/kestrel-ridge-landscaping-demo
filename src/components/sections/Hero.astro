@@ -1,0 +1,106 @@
+---
+// Hero (desktop 4:16, tablet 17:84, phone 7:54). Season switcher since Prompt 03 (motion notes 9:247):
+// the default season's photo is server-rendered, eager and fetchpriority=high (the LCP element, never hidden).
+// The other three photos sit in inert <template>s (no request until src/scripts/season-switcher.js clones them in on
+// idle or on the first chip hover/focus), so they never compete with LCP and never load with JavaScript off.
+// All four share the same inset frame (same size, crop and position); the switcher crossfades them (opacity only).
+// Headline row: eyebrow + H1 (display/xl 88 desktop, display/lg 64 tablet, display/md 48 phone) and, on desktop,
+// the two buttons (the tablet and phone frames have none; the header and call bar carry the CTAs there).
+// Stage: inset rounded photo (radius 32, not full bleed) with the sample badge, and the floating SeasonCard that
+// overlaps the photo's bottom edge (desktop: bottom-left; tablet: bottom-right; phones: below, overlapping by 60px).
+import Photo from "../Photo.astro";
+import Button from "../Button.astro";
+import SeasonCard from "./SeasonCard.astro";
+import { site } from "../../data/site.js";
+import { siteConfig } from "../../../site.config.js";
+
+const key = siteConfig.defaultSeason;
+const others = siteConfig.seasonOrder.filter((s) => s !== key);
+const sizes = "(min-width: 1440px) 1312px, calc(100vw - 32px)";
+const widths = [480, 800, 1100, 1376];
+---
+<section class="hero" id="hero" data-shell="Hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero__head">
+      <div class="hero__headline">
+        <p class="t-eyebrow">Southern Minnesota · Demo site</p>
+        <h1 class="hero__title" id="hero-title">Your yard, handled every season.</h1>
+      </div>
+      <div class="hero__intro">
+        <p class="hero__lede">From the first snow to the last leaf, one local crew for plowing, lawns, beds, patios and cleanup. Tell us the season and the yard, and we send a quote.</p>
+        <div class="hero__buttons">
+          <Button href={site.primaryCta.href}>{site.primaryCta.label}</Button>
+          <Button href={site.phone.href} variant="outline">Call {site.phone.display}</Button>
+        </div>
+      </div>
+    </div>
+    <div class="hero__stage">
+      <div class="hero__photo" data-season-photos>
+        <div class="hero__season is-active" data-season={key}>
+          <Photo image={siteConfig.seasons[key].photo} fill radius="lg" badge priority sizes={sizes} widths={widths} />
+        </div>
+        {others.map((s) => (
+          <template data-season-photo={s}>
+            <div class="hero__season" data-season={s} aria-hidden="true">
+              <Photo image={siteConfig.seasons[s].photo} fill radius="lg" badge sizes={sizes} widths={widths} />
+            </div>
+          </template>
+        ))}
+      </div>
+      <div class="hero__card"><SeasonCard /></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/season-switcher.js";
+</script>
+
+<style>
+  .hero { padding-top: var(--spacing-lg); }
+  .hero__head { display: flex; flex-direction: column; gap: 20px; }
+  .hero__headline { display: flex; flex-direction: column; gap: 20px; }
+  .hero__title {
+    font-family: var(--font-display); font-weight: 700; text-wrap: balance;
+    font-size: var(--type-display-md-size); line-height: var(--type-display-md-line); letter-spacing: var(--type-display-md-tracking);
+  }
+  .hero__lede { color: var(--color-text-muted); }
+  .hero__buttons { display: none; }
+
+  .hero__stage { position: relative; margin-top: 20px; }
+  .hero__photo { position: relative; height: 400px; border-radius: var(--radius-lg); overflow: hidden; isolation: isolate; }
+
+  /* Season photos: stacked in one frame. The incoming photo is on top and fades in over 400 ms (opacity only) while
+     the outgoing one stays opaque underneath, then drops to 0 once the fade is done (delay, no animation).
+     The incoming image also scales 1.04 to 1.0 over 1.2 s (transform only). */
+  .hero__season { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0s linear 400ms; }
+  .hero__season.is-active { z-index: 2; opacity: 1; transition: opacity 400ms ease-out; }
+  .hero__season.is-entering :global(.photo__img) { animation: hero-scale-in 1200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  @keyframes hero-scale-in { from { transform: scale(1.04); } to { transform: scale(1); } }
+  .hero__photo.is-instant .hero__season { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__season, .hero__season.is-active { transition: none; }
+    .hero__season.is-entering :global(.photo__img) { animation: none; }
+  }
+  .hero__card { position: relative; margin: -60px var(--spacing-lg) 0; }
+
+  @media (min-width: 768px) {
+    .hero__title { font-size: var(--type-display-lg-size); line-height: var(--type-display-lg-line); letter-spacing: var(--type-display-lg-tracking); }
+    .hero__stage { margin-top: var(--spacing-xl); padding-bottom: 120px; }
+    .hero__photo { height: 440px; }
+    .hero__card { position: absolute; right: var(--spacing-lg); bottom: 0; width: min(440px, 60%); margin: 0; }
+  }
+
+  @media (min-width: 1200px) {
+    .hero { padding-top: var(--spacing-2xl); }
+    .hero__head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: var(--spacing-3xl); }
+    .hero__headline { max-width: 840px; }
+    .hero__title { font-size: var(--type-display-xl-size); line-height: var(--type-display-xl-line); letter-spacing: var(--type-display-xl-tracking); }
+    .hero__intro { flex: 0 1 420px; display: flex; flex-direction: column; gap: var(--spacing-xl); }
+    .hero__lede { font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-line); }
+    .hero__buttons { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+    .hero__stage { margin-top: var(--spacing-3xl); padding-bottom: 70px; }
+    .hero__photo { height: 580px; }
+    .hero__card { left: var(--spacing-3xl); right: auto; width: 520px; }
+  }
+</style>
